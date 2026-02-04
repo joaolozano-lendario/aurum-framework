@@ -73,7 +73,7 @@ Atalhos na raiz para operações frequentes:
 | `/AURUM:tasks:version-docs` | Gerenciar versões | doc-architect |
 | `/AURUM:tasks:export-docs` | Exportar para MD/HTML/PDF | doc-scribe |
 
-### {{ORGANIZATION}} Module (7)
+### AURUM Community Module (7)
 
 | Command | Description |
 |---------|-------------|
@@ -81,8 +81,8 @@ Atalhos na raiz para operações frequentes:
 | `/AURUM:tasks:al-reuniao` | Processar ata de reunião |
 | `/AURUM:tasks:al-oferta` | Destilar estrutura de oferta |
 | `/AURUM:tasks:al-live-alan` | Processar conteúdo do Alan Nicolas |
-| `/AURUM:tasks:al-tasks` | Gerenciar tasks do {{OWNER_NAME}} |
-| `/AURUM:tasks:al-browse` | Navegar vault {{ORGANIZATION}} |
+| `/AURUM:tasks:al-tasks` | Gerenciar tasks do l0z4n0 |
+| `/AURUM:tasks:al-browse` | Navegar vault AURUM Community |
 | `/AURUM:tasks:al-status` | Status do módulo AL |
 
 ### System Commands (6)

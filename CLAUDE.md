@@ -1,7 +1,7 @@
 # COGNITIVE REFINERY - AURUM v3.5.0 "NATIVE INTELLIGENCE DISTRIBUTION"
 
 > **Organismo Cognitivo Vivo** - Extrai, normaliza, aprende, evolui, documenta e EXPORTA. O repo git E o vault Obsidian.
-> **Your Personal Knowledge System** - Conhecimento geral + contexto exclusivo {{ORGANIZATION}}.
+> **Your Personal Knowledge System** - Conhecimento geral + contexto exclusivo AURUM Community.
 > **7-Layer Cognitive Architecture** - 40 state-of-art agents with ~120k words of cognitive depth.
 > **ANATOMISTA Integration** - Analise estrutural opcional com G-MODE gate (FULL/LITE mode).
 > **Native Intelligence Distribution** - Pills, Lenses, Skills, Asteroids with Dual Output via Squad Gamma (PRD-009).
@@ -22,7 +22,7 @@
 ╚═══════════════════════════════════════════════════════════════════════════════╝
 ```
 
-**Versao:** 3.5.0 | **Codenome:** AURUM | **Edicao:** NATIVE INTELLIGENCE DISTRIBUTION | **Owner:** {{OWNER_NAME}}
+**Versao:** 3.5.0 | **Codenome:** AURUM | **Edicao:** NATIVE INTELLIGENCE DISTRIBUTION | **Owner:** l0z4n0
 
 **See Also:** [[00-system/CHANGELOG]] | [[00-system/QUICKSTART]]
 
@@ -259,7 +259,7 @@ Trigger:  Manual (/package, /create-pill, /create-lens, /create-skill, /render-n
 | Meta-Learning | reflect, harvest-patterns, show-patterns, show-learnings |
 | Evolution | propose-evolution, review-prds, implement-prd |
 | Documentor | generate-docs, audit-docs, show-docs, index-docs, version-docs, export-docs |
-| {{ORGANIZATION}} | al-refine, al-reuniao, al-oferta, al-live-alan, al-tasks, al-browse, al-status |
+| AURUM Community | al-refine, al-reuniao, al-oferta, al-live-alan, al-tasks, al-browse, al-status |
 | Deep Miner | deep-mine, mine-status, mine-resume |
 | Packaging | package, create-pill, create-lens, create-skill, render-native, package-status |
 | System | run-routine, check-status, browse-vault, list-extractions, show-extraction, configure |

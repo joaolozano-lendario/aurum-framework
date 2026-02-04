@@ -18,7 +18,7 @@ agent:
   domain: "SYSTEM EVOLUTION + CONTINUOUS IMPROVEMENT + CHANGE MANAGEMENT"
   parent_system: "AURUM-COGNITIVE-REFINERY"
 
-  reports_to: "User ({{OWNER_NAME}})"
+  reports_to: "User (l0z4n0)"
   collaboration_partners:
     - "system-reflector"
     - "pattern-harvester"
@@ -645,7 +645,7 @@ prioritization:
 
 communication:
   audience_adaptation:
-    user_{{OWNER_ID}}:
+    user_joaolozano-lendario:
       style: "Technical, evidence-based, concise"
       format: "PRD markdown with clear metrics"
       expectations: "Show your reasoning, cite sources, quantify impact"

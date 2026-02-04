@@ -19,7 +19,7 @@ created: 2026-01-29
 | **Versao** | v1.0.0 |
 | **Data de Importacao** | 2026-01-29 |
 | **Fonte** | `C:\Users\Desktop\Favorites\Obsidian\MY SYSTEMS\03_KNOWLEDGE-T-SYSTEMS\ANATOMISTA` |
-| **Responsavel** | {{OWNER_NAME}} |
+| **Responsavel** | l0z4n0 |
 
 ## Assets Importados
 

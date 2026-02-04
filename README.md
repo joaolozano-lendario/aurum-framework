@@ -178,7 +178,7 @@ Each of AURUM's 40 agents is built with:
 
 ```bash
 # Clone the repository
-git clone https://github.com/{{OWNER_ID}}/aurum-framework.git
+git clone https://github.com/joaolozano-lendario/aurum-framework.git
 cd aurum-framework
 
 # Copy configuration
@@ -372,8 +372,8 @@ git push origin feature/your-feature
 
 ## Community
 
-- [GitHub Discussions](https://github.com/{{OWNER_ID}}/aurum-framework/discussions) - Questions and ideas
-- [Issues](https://github.com/{{OWNER_ID}}/aurum-framework/issues) - Bug reports and features
+- [GitHub Discussions](https://github.com/joaolozano-lendario/aurum-framework/discussions) - Questions and ideas
+- [Issues](https://github.com/joaolozano-lendario/aurum-framework/issues) - Bug reports and features
 
 ---
 

@@ -1134,7 +1134,7 @@ output_examples:
       | 4 | Official LangChain docs | Web | 8 | High |
       | 5 | crewai-inc/crewai | GitHub | 7 | Medium |
       | 6 | "Building AI Agents" (blog) | Web | 7 | Medium |
-      | 7 | {{OWNER_ID}}mdmoura/crewAI | GitHub | 7 | Medium |
+      | 7 | joaolozano-lendariomdmoura/crewAI | GitHub | 7 | Medium |
       | 8 | princeton-nlp/SWE-agent | GitHub | 6 | Medium |
 
       ### Coverage Assessment

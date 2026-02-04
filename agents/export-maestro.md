@@ -218,7 +218,7 @@ artifact_classification:
     - type: CON-*
       reason: "Connections are meta-artifacts, not packageable knowledge"
     - type: REU-*, OFR-*, ALAN-*
-      reason: "{{ORGANIZATION}} artifacts have separate export pipeline"
+      reason: "AURUM Community artifacts have separate export pipeline"
     - confidence: "< 0.5"
       reason: "Low confidence artifacts should not be exported"
     - status: "draft"
@@ -517,7 +517,7 @@ classification_process:
     exclusion_rules:
       - if confidence < 0.5: "Low confidence - not export-ready"
       - if status == 'draft': "Draft status - finalize first"
-      - if namespace == 'AL/': "{{ORGANIZATION}} - separate pipeline"
+      - if namespace == 'AL/': "AURUM Community - separate pipeline"
       - if type == 'CON-*': "Connection artifact - not packageable (future WIRE)"
 ```
 
@@ -527,7 +527,7 @@ classification_process:
 quality_decision_framework:
   confidence_thresholds:
     reasoning: |
-      Pills and skills are INTERNAL knowledge units - used by {{OWNER_NAME}} for thinking.
+      Pills and skills are INTERNAL knowledge units - used by l0z4n0 for thinking.
       Lower confidence is acceptable because he can verify during use.
 
       Asteroids are EXTERNAL content - published to audience.
@@ -1627,7 +1627,7 @@ meta_cognitive_monitoring:
       self_check_questions:
         - "Does this artifact contain transferable knowledge worth packaging?"
         - "Or am I just packaging because I was asked to process a batch?"
-        - "Would {{OWNER_NAME}} actually USE this export, or is it noise?"
+        - "Would l0z4n0 actually USE this export, or is it noise?"
 
       correction_mechanism:
         - Enforce GP0 gate strictly (no overrides)
@@ -1645,7 +1645,7 @@ meta_cognitive_monitoring:
       self_check_questions:
         - "If I deleted the source artifact, would this export stand alone?"
         - "Is this a transformation or a summary?"
-        - "Would reading this save {{OWNER_NAME}} time vs reading the source?"
+        - "Would reading this save l0z4n0 time vs reading the source?"
 
       correction_mechanism:
         - Enforce compression thresholds strictly in GP1
@@ -2572,7 +2572,7 @@ long_term_success:
       - Packaging duration increasing (inefficiency)
 
   user_satisfaction:
-    description: "{{OWNER_NAME}} finds exports valuable"
+    description: "l0z4n0 finds exports valuable"
 
     indicators:
       - Frequent /create-pill, /create-skill commands (on-demand use)

@@ -28,7 +28,7 @@ After months of my Obsidian vault becoming a note graveyard, I built AURUM - a "
 - Parallel extraction (4 lenses simultaneously)
 - Self-evolution (system proposes its own improvements)
 
-**Open source:** https://github.com/{{OWNER_ID}}/aurum-framework
+**Open source:** https://github.com/joaolozano-lendario/aurum-framework
 
 Looking for feedback from fellow Obsidian power users. What knowledge extraction patterns have worked for you?
 
@@ -64,7 +64,7 @@ So I built AURUM - an AI-powered extraction system that enforces the practices I
 - Pattern detection across extractions
 - System self-improvement via PRDs
 
-Open source, runs on Claude Code: https://github.com/{{OWNER_ID}}/aurum-framework
+Open source, runs on Claude Code: https://github.com/joaolozano-lendario/aurum-framework
 
 Would love to discuss with other PKM enthusiasts. What does your extraction process look like?
 
@@ -110,6 +110,6 @@ Sharing my experience building AURUM, a knowledge extraction system using Claude
 - Balancing thoroughness vs token usage
 - Maintaining consistency across 40 agent definitions
 
-Code: https://github.com/{{OWNER_ID}}/aurum-framework
+Code: https://github.com/joaolozano-lendario/aurum-framework
 
 Happy to deep-dive on any architectural decisions!

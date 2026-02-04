@@ -34,7 +34,7 @@ cognitive-refinery/
 │   ├── 60-dashboards/             → 7 dashboards dataview
 │   ├── 70-templates/              → 15 templates
 │   ├── 70-evolution/prds/         → 5 PRDs
-│   ├── AL/                        → 10 arquivos {{ORGANIZATION}}
+│   ├── AL/                        → 10 arquivos AURUM Community
 │   └── .claude/commands/          → 27+ slash commands
 │
 ├── ⚠️ DUPLICADO (precisa consolidar)
@@ -117,7 +117,7 @@ cognitive-refinery/
 │   ├── recent.md                  → Últimas adições
 │   └── connections.md             → Grafo de conexões
 │
-├── 🏢 AL/                         ← NAMESPACE: {{ORGANIZATION}}
+├── 🏢 AL/                         ← NAMESPACE: AURUM Community
 │   ├── inbox/
 │   ├── reunioes/
 │   ├── ofertas/
@@ -447,7 +447,7 @@ status: complete
 
 ## 📍 PRÓXIMOS PASSOS IMEDIATOS
 
-1. **Aprovar este HANDOFF** - {{OWNER_NAME}} confirma direção
+1. **Aprovar este HANDOFF** - l0z4n0 confirma direção
 2. **Executar Fase 1** - Limpeza (pode ser agora)
 3. **Executar Fase 2** - Reestruturação
 4. **Criar /refine v4** - Comando de destilação real

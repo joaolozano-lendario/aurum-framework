@@ -157,7 +157,7 @@ O sistema passou 8 horas minerando conhecimento sobre como sistemas de conhecime
 3. **Academic validation confirms architecture** - AURUM não é experimento, é implementação
 4. **Context Engineering positioning** - AURUM é uma plataforma de Context Engineering
 
-### Para {{OWNER_NAME}}
+### Para l0z4n0
 
 1. **Confiança no sistema justificada** - O sistema entregou mais do que pedido
 2. **ROI do investimento em arquitetura** - 7-layer agents, 14 gates, 6 squads comprovaram valor

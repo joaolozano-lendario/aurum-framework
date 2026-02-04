@@ -249,7 +249,7 @@ Critical (>80%)  --> Quality collapse
 
 ## The Gold Nuggets
 
-### Top 10 Insights para {{OWNER_NAME}}
+### Top 10 Insights para l0z4n0
 
 1. **Context Engineering > Prompt Engineering** - Pare de buscar palavras magicas, construa sistemas de contexto
 2. **Git Worktrees = Biggest Unlock** - Boris Cherny roda 5 local + 5-10 remote sessions simultaneas
@@ -403,7 +403,7 @@ validation:
 *180+ fontes analisadas. 90+ artifacts destilados.*
 *O cerebro sintetico trabalhou enquanto voce dormia.*
 
-*Bom dia, {{OWNER_NAME}}. O ouro foi destilado.*
+*Bom dia, l0z4n0. O ouro foi destilado.*
 
 ---
 

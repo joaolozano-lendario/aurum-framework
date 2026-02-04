@@ -18,7 +18,7 @@ agent:
   domain: "KNOWLEDGE EXTRACTION + PIPELINE ORCHESTRATION + PKM SYSTEMS"
   parent_system: "AURUM-COGNITIVE-REFINERY"
 
-  reports_to: "User ({{OWNER_NAME}})"
+  reports_to: "User (l0z4n0)"
   direct_reports:
     - "source-decoder"
     - "methodology-distiller"

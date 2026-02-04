@@ -2,7 +2,7 @@
 # Copy this file to config.yaml and customize for your setup
 
 # Owner Information
-# Replace {{OWNER_NAME}} and {{OWNER_ID}} placeholders throughout the system
+# Replace l0z4n0 and joaolozano-lendario placeholders throughout the system
 owner:
   name: "Your Name"           # Displayed in docs and credits
   id: "your-username"         # Used in file references and IDs
@@ -11,7 +11,7 @@ owner:
 # Organization (optional)
 # If you're using this for a business/team context
 organization:
-  name: "Your Organization"   # Replace {{ORGANIZATION}} placeholders
+  name: "Your Organization"   # Replace AURUM Community placeholders
   domain: "example.com"
 
 # System Configuration

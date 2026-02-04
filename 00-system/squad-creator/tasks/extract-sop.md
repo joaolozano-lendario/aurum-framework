@@ -311,7 +311,7 @@ handoff:
 
 **Red flag signals:**
 - "It depends" (without criteria) → Needs clarification
-- "{{OWNER_NAME}} knows how to do this" → Single point of failure
+- "l0z4n0 knows how to do this" → Single point of failure
 - "We figure it out" → Undocumented exception
 - "It's always been this way" → May be obsolete
 

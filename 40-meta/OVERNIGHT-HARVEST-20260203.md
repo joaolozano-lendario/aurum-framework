@@ -131,7 +131,7 @@ Ciclos anteriores ja criaram 6 anatomies focadas em Context Engineering:
 
 ---
 
-## Para o {{OWNER_NAME}}
+## Para o l0z4n0
 
 ### Comece Por
 1. **SYN-DM-20260203-002**: Sintese completa dos ciclos 3-4

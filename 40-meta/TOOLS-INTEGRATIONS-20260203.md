@@ -309,7 +309,7 @@ Modern documents contain diverse multimodal content (text, images, tables, equat
 
 **AURUM Integration Opportunity:**
 - RAG-Anything could enhance extraction from rich sources
-- PDF/video processing for {{ORGANIZATION}} content
+- PDF/video processing for AURUM Community content
 - Multimodal queries across vault
 
 ### U.3 HippoRAG 2 Deep Dive
@@ -392,7 +392,7 @@ relevant = memory.search(query=message, user_id=user_id, limit=3)
 
 **AURUM Integration Opportunity:**
 - Mem0 could persist extraction context across sessions
-- User-level memory for {{OWNER_NAME}}'s preferences
+- User-level memory for l0z4n0's preferences
 - Agent-level memory for pattern-harvester learnings
 
 ### V.3 Hindsight Deep Dive
@@ -500,7 +500,7 @@ client.reflect(bank_id="my-bank", query="Tell me about Alice")
 
 8. **RAG-Anything for Multimodal**
    - Video/PDF extraction enhancement
-   - {{ORGANIZATION}} content
+   - AURUM Community content
    - Priority: LOW (research phase)
 
 ---

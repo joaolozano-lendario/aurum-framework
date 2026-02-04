@@ -72,8 +72,8 @@ Agentes LLM sofrem de uma condicao curiosa: **amnesia conversacional**.
 CONVERSA 1                          CONVERSA 2
 ═══════════════                     ═══════════════
 
-User: Meu nome e {{OWNER_NAME}}.              User: Qual e meu nome?
-AI:   Prazer, {{OWNER_NAME}}!                 AI:   Nao sei. Nao me disse.
+User: Meu nome e l0z4n0.              User: Qual e meu nome?
+AI:   Prazer, l0z4n0!                 AI:   Nao sei. Nao me disse.
 
         ┌───────────┐
         │ RESET     │

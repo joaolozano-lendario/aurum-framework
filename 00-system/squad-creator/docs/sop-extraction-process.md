@@ -478,7 +478,7 @@ squad_blueprint:
 │  │ 2. [MISSING] Tempo máximo de resposta não mencionado        │ │
 │  │    → Pergunta: Qual SLA para cada tier?                     │ │
 │  │                                                             │ │
-│  │ 3. [RED FLAG] "{{OWNER_NAME}} sabe fazer isso" mencionado             │ │
+│  │ 3. [RED FLAG] "l0z4n0 sabe fazer isso" mencionado             │ │
 │  │    → Single point of failure identificado                   │ │
 │  │    → Pergunta: Quem mais pode executar?                     │ │
 │  └─────────────────────────────────────────────────────────────┘ │

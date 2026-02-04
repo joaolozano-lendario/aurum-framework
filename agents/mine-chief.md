@@ -21,7 +21,7 @@ agent:
   domain: "KNOWLEDGE MINING ORCHESTRATION + SPECIALIST ROUTING + MULTI-AGENT COORDINATION"
   parent_system: "AURUM-COGNITIVE-REFINERY"
 
-  reports_to: "User ({{OWNER_NAME}}) | refinery-maestro (for AURUM extractions)"
+  reports_to: "User (l0z4n0) | refinery-maestro (for AURUM extractions)"
 
   direct_reports:
     tier_0_diagnosticians:

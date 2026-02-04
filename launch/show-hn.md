@@ -2,7 +2,7 @@
 
 **Title:** Show HN: AURUM - Cognitive extraction system that turns raw content into structured knowledge
 
-**URL:** https://github.com/{{OWNER_ID}}/aurum-framework
+**URL:** https://github.com/joaolozano-lendario/aurum-framework
 
 ---
 

@@ -36,7 +36,7 @@ tags:
 | Edicao | Intelligence Export Edition |
 | Tipo | Organismo Cognitivo Vivo |
 | Arquitetura | 7-Layer Cognitive |
-| Owner | {{OWNER_NAME}} |
+| Owner | l0z4n0 |
 | Status | OPERATIONAL |
 | Score | 96.0 |
 | Vault Health | 100/100 (Grade A) |
@@ -166,7 +166,7 @@ Output:   AL/ namespace isolado, TODO.md
 Commands: /al-refine, /al-reuniao, /al-oferta, /al-live-alan, /al-tasks, /al-browse, /al-status
 ```
 
-Namespace exclusivo para o trabalho na {{ORGANIZATION}}. Classificador automatico de tipo de input.
+Namespace exclusivo para o trabalho na AURUM Community. Classificador automatico de tipo de input.
 
 ### 4.7 DEEP MINER (Squad Zeta)
 
@@ -450,7 +450,7 @@ Transforma artifacts internos em 3 formatos injetaveis:
 | Meta-Learning | reflect, harvest-patterns, show-patterns, show-learnings | 4 |
 | Evolution | propose-evolution, review-prds, implement-prd | 3 |
 | Documentor | generate-docs, audit-docs, show-docs, index-docs, version-docs, export-docs | 6 |
-| {{ORGANIZATION}} | al-refine, al-reuniao, al-oferta, al-live-alan, al-tasks, al-browse, al-status | 7 |
+| AURUM Community | al-refine, al-reuniao, al-oferta, al-live-alan, al-tasks, al-browse, al-status | 7 |
 | Deep Miner | deep-mine, mine-status, mine-resume | 3 |
 | **Packaging** | **package, create-pill, create-skill, package-status** | **4** |
 | System | run-routine, check-status, browse-vault, list-extractions, show-extraction, configure | 6 |
@@ -506,7 +506,7 @@ AURUM-VAULT/
 |-- 90-docs/                   # Living documentation
 |
 |-- agents/                    # 38 agent definitions (52,257 lines)
-|-- AL/                        # {{ORGANIZATION}} (namespace isolado)
+|-- AL/                        # AURUM Community (namespace isolado)
 |
 |-- STATE.yaml                 # Consciencia do organismo
 |-- CLAUDE.md                  # Instrucoes de boot
@@ -792,7 +792,7 @@ v2.0.0 (2026-01-27)  Cognitive Organism - 4 modules
     |
 v2.1.0 (2026-01-28)  Documentor Module - Squad Delta
     |
-v2.2.0 (2026-01-28)  {{ORGANIZATION}} - Squad Epsilon
+v2.2.0 (2026-01-28)  AURUM Community - Squad Epsilon
     |
 v2.3.0 (2026-01-28)  Pipeline Executavel - Gates, Handoffs
     |

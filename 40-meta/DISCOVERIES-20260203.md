@@ -10,7 +10,7 @@ total_artifacts: 24
 
 > "Seu cerebro sintetico trabalhou enquanto voce dormia."
 
-## Para o {{OWNER_NAME}} Acordar
+## Para o l0z4n0 Acordar
 
 ### O Que Aconteceu
 Rodamos 2 ciclos de Deep Mine em 6 fontes de alta qualidade:

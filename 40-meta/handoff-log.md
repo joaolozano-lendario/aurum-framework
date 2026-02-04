@@ -36,7 +36,7 @@ handoff:
         - "00-system/schemas/knowledge-pill.schema.yaml"
         - "30-pills/_registry.yaml"
         - "30-pills/{copywriting,marketing,productivity}/"
-      validated_by: "{{OWNER_NAME}}"
+      validated_by: "l0z4n0"
 
   ready:
     - task: "CREATE SQUAD"

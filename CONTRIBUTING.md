@@ -66,7 +66,7 @@ git clone https://github.com/YOUR_USERNAME/aurum-framework.git
 cd aurum-framework
 
 # 3. Add upstream remote
-git remote add upstream https://github.com/{{OWNER_ID}}/aurum-framework.git
+git remote add upstream https://github.com/joaolozano-lendario/aurum-framework.git
 
 # 4. Copy configuration
 cp config.example.yaml config.yaml
@@ -268,7 +268,7 @@ tags:
 ## Questions?
 
 - Open an issue with the `question` label
-- Check existing [Discussions](https://github.com/{{OWNER_ID}}/aurum-framework/discussions)
+- Check existing [Discussions](https://github.com/joaolozano-lendario/aurum-framework/discussions)
 
 ---
 

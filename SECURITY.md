@@ -14,7 +14,7 @@ If you discover a security vulnerability in AURUM Framework, please report it re
 ### How to Report
 
 1. **Do NOT** open a public GitHub issue
-2. Email details to: {{OWNER_EMAIL}}
+2. Email details to: joaolozano-lendario@users.noreply.github.com
 3. Include:
    - Description of the vulnerability
    - Steps to reproduce
