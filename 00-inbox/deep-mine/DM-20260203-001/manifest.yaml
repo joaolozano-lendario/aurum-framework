@@ -1,0 +1,117 @@
+# AURUM Deep Mine Manifest
+# Batch: DM-20260203-001
+# Created: 2026-02-03T07:00:00Z
+
+manifest:
+  version: "1.0"
+  batch_id: "DM-20260203-001"
+  created_at: "2026-02-03T07:00:00Z"
+  created_by: "refinery-maestro"
+
+targets:
+  # GitHub Repositories
+  - id: "target-001"
+    type: "github_repo"
+    url: "anthropics/claude-code"
+    name: "Claude Code"
+    description: "Agentic coding tool for terminal - understands codebase, executes tasks via natural language"
+    density_potential: 9
+    priority: 1
+    harvest_depth: "deep"
+    metadata:
+      stars: 63457
+      forks: 4787
+      last_updated: "2026-02-02"
+      has_docs: true
+      has_examples: true
+      has_discussions: false
+      topics: []
+    notes: "Official Anthropic tool. High-value for AURUM patterns, Claude integration, agentic workflows"
+
+  - id: "target-002"
+    type: "github_repo"
+    url: "glittercowboy/get-shit-done"
+    name: "Get Shit Done"
+    description: "Meta-prompting, context engineering and spec-driven development for Claude Code"
+    density_potential: 9
+    priority: 2
+    harvest_depth: "deep"
+    metadata:
+      stars: 10935
+      forks: 1065
+      last_updated: "2026-02-02"
+      has_docs: true
+      has_examples: true
+      has_discussions: false
+      topics: ["claude-code", "context-engineering", "meta-prompting", "spec-driven-development"]
+    notes: "Directly relevant to AURUM methodology. Meta-prompting patterns gold."
+
+  - id: "target-003"
+    type: "github_repo"
+    url: "openclaw/openclaw"
+    name: "OpenClaw"
+    description: "Personal AI assistant - Any OS, Any Platform"
+    density_potential: 10
+    priority: 3
+    harvest_depth: "deep"
+    metadata:
+      stars: 153552
+      forks: 23487
+      last_updated: "2026-02-03"
+      has_docs: true
+      has_examples: true
+      has_discussions: true
+      has_agents_md: true
+      has_claude_md: true
+    notes: "Massive project with AGENTS.md and CLAUDE.md - agent architecture goldmine"
+
+  - id: "target-004"
+    type: "github_repo"
+    url: "SynkraAI/aios-core"
+    name: "AIOS Core"
+    description: "AI-Orchestrated System for Full Stack Development"
+    density_potential: 7
+    priority: 4
+    harvest_depth: "standard"
+    metadata:
+      stars: 124
+      forks: 53
+      last_updated: "2026-02-02"
+      has_docs: true
+      has_examples: true
+      has_discussions: true
+      topics: ["agents", "ai", "orchestration", "framework", "fullstack"]
+    notes: "Emerging framework. Lower stars but relevant to AI orchestration patterns."
+
+  # Topic Searches
+  - id: "target-005"
+    type: "topic_search"
+    query: "Ralph Loop AI agent 2026"
+    max_sources: 5
+    density_potential: 7
+    priority: 5
+    harvest_depth: "standard"
+    notes: "AI agent loop patterns - emerging concepts"
+
+  - id: "target-006"
+    type: "topic_search"
+    query: "information architecture PKM second brain 2026"
+    max_sources: 5
+    density_potential: 8
+    priority: 6
+    harvest_depth: "standard"
+    notes: "PKM and information architecture - directly relevant to AURUM"
+
+settings:
+  run_mode: "interactive"  # or "background"
+  depth_default: "standard"
+  throttle_seconds: 2
+  parallel_harvests: 3
+  skip_if_density_below: 3
+
+estimates:
+  total_targets: 6
+  github_repos: 4
+  topic_searches: 2
+  estimated_time_hours: 3
+  estimated_artifacts: 50

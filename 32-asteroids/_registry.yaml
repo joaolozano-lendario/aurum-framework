@@ -1,0 +1,67 @@
+# ============================================
+# KNOWLEDGE ASTEROIDS REGISTRY
+# ============================================
+# Central index de todos os asteroids do sistema
+# Auto-updated pelo asteroid-belt agent
+
+registry:
+  version: "1.0.0"
+  last_updated: "2026-02-03T12:00:00Z"
+  total_asteroids: 1
+
+# ============================================
+# ASTEROIDS BY DOMAIN
+# ============================================
+domains:
+  copywriting:
+    count: 0
+    asteroids: []
+
+  marketing:
+    count: 0
+    asteroids: []
+
+  content:
+    count: 0
+    asteroids: []
+
+  ai-patterns:
+    count: 1
+    asteroids:
+      - id: "AST-CT-20260203-001"
+        name: "O Paradoxo Ralph: Menos Contexto = Melhor Codigo"
+        type: "contrarian"
+        confidence: 0.85
+        intensity: 9
+        file: "32-asteroids/ai-patterns/AST-CT-20260203-001.yaml"
+        native: "32-asteroids/_native/AST-CT-20260203-001.md"
+
+# ============================================
+# ASTEROIDS BY TYPE
+# ============================================
+by_type:
+  hook:
+    count: 0
+    asteroids: []
+
+  insight-bomb:
+    count: 0
+    asteroids: []
+
+  contrarian:
+    count: 1
+    asteroids:
+      - "AST-CT-20260203-001"
+
+  reframe:
+    count: 0
+    asteroids: []
+
+# ============================================
+# QUALITY METRICS
+# ============================================
+quality:
+  average_confidence: 0.85
+  average_intensity: 9.0
+  asteroids_above_threshold: 1
+  pending_validation: []

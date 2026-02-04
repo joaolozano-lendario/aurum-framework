@@ -1,0 +1,172 @@
+# ============================================
+# PACKAGING RULES v1.0.0
+# ============================================
+# Regras de transformacao de artifacts internos para formatos de exportacao
+# Referenciado por: export-maestro, pill-forge, skill-smith, asteroid-belt
+# Created: PRD-008 Intelligence Export Engine
+
+packaging_rules:
+  version: "1.0.0"
+
+  # ============================================
+  # ARTIFACT -> EXPORT MAPPING
+  # ============================================
+  artifact_to_export:
+    INS:
+      primary_target: "pill"
+      pill_types: ["heuristic", "pattern"]
+      secondary_target: "lens"  # PRD-009: sub-routing enabled
+      lens_types: ["mental-model", "perspective"]
+      lens_conditions:
+        - "Artifact descreve uma FORMA DE PENSAR, nao apenas um fato"
+        - "Tem multiplas dimensoes ou perspectivas"
+        - "Sub-routing signals match LENS (ver sub-routing-rules.yaml)"
+      conditions:
+        - "Artifact tem principio claro e atomico"
+        - "Principio e acionavel (nao apenas descritivo)"
+        - "Confidence >= 0.6"
+        - "Minimo 2 conexoes (L03)"
+
+    FWK:
+      primary_target: "pill"
+      pill_types: ["framework", "technique"]
+      secondary_target: "lens"  # PRD-009: sub-routing enabled
+      lens_types: ["analytical-framework", "reasoning-tool"]
+      lens_conditions:
+        - "Framework e uma ferramenta de ANALISE, nao apenas taxonomia"
+        - "Tem contexto 'when to apply' definido"
+        - "Sub-routing signals match LENS (ver sub-routing-rules.yaml)"
+      conditions:
+        - "Framework tem steps ou componentes definidos"
+        - "Framework e reutilizavel em diferentes contextos"
+        - "Confidence >= 0.6"
+        - "Minimo 2 conexoes (L03)"
+
+    MTH:
+      primary_target: "skill"
+      skill_types: ["workflow", "procedure"]
+      conditions:
+        - "Metodologia tem 3+ passos explicitos"
+        - "Passos sao executaveis (nao teoricos)"
+        - "Confidence >= 0.6"
+
+    PAT:
+      primary_target: "skill"
+      skill_types: ["checklist", "automation"]
+      secondary_target: "pill"
+      secondary_type: "pattern"
+      conditions:
+        - "Padrao e recorrente (3+ observacoes)"
+        - "Confidence >= 0.7"
+
+    CTI:
+      primary_target: "asteroid"
+      asteroid_types: ["hook", "insight-bomb", "contrarian", "reframe"]
+      conditions:
+        - "Ideia de conteudo tem angulo especifico"
+        - "Impact intensity >= 5"
+        - "Confidence >= 0.7"
+
+  # ============================================
+  # TRANSFORMATION RULES
+  # ============================================
+  transform_rules:
+    compression_ratio:
+      pill: "1:0.3"       # 100 linhas artifact -> ~30 linhas pill
+      lens: "1:0.4"       # 100 linhas artifact -> ~40 linhas lens (PRD-009)
+      skill: "1:0.5"      # 100 linhas artifact -> ~50 linhas skill
+      asteroid: "1:0.15"  # 100 linhas artifact -> ~15 linhas asteroid
+
+    fidelity_check:
+      rule: "L01 - Fidelidade acima de tudo"
+      action: "Todo claim no export deve ser rastreavel ao artifact fonte"
+      violation: "VETO - rejeitar export, sinalizar para revisao"
+
+    confidence_inheritance:
+      rule: "Confianca do export <= confianca do artifact fonte"
+      action: "Nunca inflar confianca durante transformacao"
+      validation: "export.metadata.confidence <= source.metadata.confidence"
+
+    connection_preservation:
+      rule: "L03 - Conexao e valor"
+      action: "Export referencia conexoes do artifact fonte"
+      minimum: 2
+
+    source_traceability:
+      rule: "L07 - Rastrear tudo"
+      action: "metadata.provenance.artifact_id obrigatorio"
+
+  # ============================================
+  # EXCLUSION RULES (quando NAO empacotar)
+  # ============================================
+  exclusion_rules:
+    - condition: "Artifact confidence < 0.5"
+      reason: "Confianca insuficiente para exportacao"
+
+    - condition: "Artifact sem conexoes (orphan)"
+      reason: "Violacao L03 - artifact isolado nao deve gerar export"
+
+    - condition: "Artifact marcado como deprecated"
+      reason: "Fonte invalida nao gera export valido"
+
+    - condition: "Artifact flagged para revisao"
+      reason: "Pendencia de revisao impede exportacao"
+
+    - condition: "Export duplicado ja existe para este artifact"
+      reason: "Evitar duplicacao (verificar _registry.yaml)"
+
+  # ============================================
+  # BATCH PACKAGING RULES
+  # ============================================
+  batch_rules:
+    parallel_execution: true
+    max_concurrent: 4  # pill-forge + lens-crafter + skill-smith + asteroid-belt
+    aggregation: "export-maestro coleta resultados de todos os transformers"
+    failure_handling: "partial - continuar com artifacts restantes se um falhar"
+    report_format: "summary table com status por export"
+
+  # ============================================
+  # NATIVE OUTPUT RULES (PRD-009)
+  # ============================================
+  native_output:
+    enabled: true
+    dual_output: true
+    description: "Apos transformacao YAML, renderizar para formato nativo .md"
+
+    formats:
+      pill:
+        native_path: "30-pills/_native/{pill_id}.md"
+        max_lines: 30
+        audience: "Humans (reading) + Agents (prompt injection)"
+
+      lens:
+        native_path: "33-lenses/_native/{lens_id}.md"
+        max_lines: 60
+        audience: "Humans (reasoning) + Agents (analytical prompt)"
+
+      skill:
+        human_path: "31-skills/_native/{skill_id}.md"
+        agent_path: ".claude/commands/AURUM/skills/skill-{slug}-{seq}.md"
+        dual_output: true  # THE CROWN JEWEL
+        audience: "Humans (playbook) + Claude Code (executable skill)"
+
+      asteroid:
+        native_path: "32-asteroids/_native/{asteroid_id}.md"
+        max_lines: 20
+        audience: "Humans (content creation) + Agents (content brief)"
+
+    gate:
+      id: "GN0"
+      name: "Native Output Validation"
+      checks: 10
+      critical_checks: ["file_exists", "frontmatter_valid", "content_complete", "fidelity_check", "skill_command_valid"]
+
+    renderer:
+      agent: "format-renderer"
+      handoff_in: "HO-tf-fr (transformers -> format-renderer)"
+      handoff_out: "HO-fr-em (format-renderer -> export-maestro)"
+      templates:
+        - "70-templates/tpl-pill-native.md"
+        - "70-templates/tpl-lens-native.md"
+        - "70-templates/tpl-skill-native.md"
+        - "70-templates/tpl-asteroid-native.md"

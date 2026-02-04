@@ -1,0 +1,72 @@
+# ============================================
+# KNOWLEDGE ASTEROID: O Paradoxo Ralph
+# ============================================
+asteroid:
+  id: "AST-CT-20260203-001"
+  type: "contrarian"
+  domain: "ai-patterns"
+  version: "1.0.0"
+
+  # ─── CORE ───
+  core:
+    name: "O Paradoxo Ralph: Menos Contexto = Melhor Codigo"
+    one_liner: "O melhor desenvolvedor AI tem amnesia completa a cada 30 minutos"
+    source: "CTI-20260203-008"
+
+  # ─── INJECTION ───
+  injection:
+    trigger: "Quando criar conteudo sobre AI development, coding patterns, ou context management"
+    context_required:
+      - "Audiencia interessada em AI/ML ou desenvolvimento"
+    activation_mode: "suggest"
+    priority: 8
+    depends_on: []
+    incompatible_with: []
+
+  # ─── IMPACT ───
+  impact:
+    payload: "O Ralph Loop inverte logica convencional: DESCARTA contexto regularmente em vez de mante-lo perfeito. Loop infinito `while :; do cat PROMPT.md | claude-code ; done` e tecnica mais efetiva para desenvolvimento autonomo. Por que? Cada tentativa falha POLUI contexto. Modelo comeca a misturar abordagens. Quality degrades exponentially. Context = working memory (temporaria). Files + Git = long-term memory (permanente). Descartar contexto e garbage collection para AI."
+    effect: "Faz o leitor questionar assumpcao universal de que 'mais contexto = sempre melhor'"
+    intensity: 9
+    shelf_life_days: null  # evergreen
+
+  # ─── CONTENT ───
+  content:
+    essence: "Context pollution e real. Rotar agentes frescos com mesmo codebase > manter contexto infinito degradando. Memoria esta nos arquivos, nao no contexto."
+
+    evidence: "Ralph Loop - pattern documentado em openclaw e get-shit-done. Ideal para tasks test-driven: API implementations, migrations, refactoring. Files + Git = persistent memory layer. PROMPT.md + Guardrails.md = lessons learned layer."
+
+    deployment_context:
+      - "Hook de video sobre AI development"
+      - "Tweet thread com meme do Ralph Wiggum"
+      - "Abertura de artigo tecnico"
+      - "Post de LinkedIn sobre counter-intuitive productivity"
+      - "Apresentacao sobre AI patterns"
+
+    anti_patterns:
+      - "Apresentar sem nuance (contexto TEM valor, mas ha tradeoffs)"
+      - "Usar hook sem explicar o WHY (parece clickbait)"
+      - "Ignorar casos onde context continuity e critico"
+      - "Esquecer de creditar openclaw/get-shit-done como fonte"
+
+  # ─── LIFECYCLE ───
+  lifecycle:
+    state: "active"
+    created_at: "2026-02-03T11:30:00Z"
+    updated_at: null
+
+  # ─── METADATA ───
+  metadata:
+    confidence: 0.85
+    last_validated: "2026-02-03"
+    used_by_agents: []
+    source_extraction: "DM-20260203-001"
+    provenance:
+      original_source: "Ralph Loop - openclaw + get-shit-done"
+      artifact_id: "CTI-20260203-008"
+      extraction_id: "DM-20260203-001"
+      mined_from: "DM-20260203-001"
+    usage_stats:
+      times_injected: 0
+      success_rate: null
+      last_used: null

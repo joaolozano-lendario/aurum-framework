@@ -1,0 +1,145 @@
+# ============================================
+# EXPORT LIFECYCLE v1.0.0
+# ============================================
+# State machine para todos os formatos de exportacao (Pills, Skills, Asteroids)
+# Resolve Issue #7 da analise critica: pill lifecycle missing
+# Created: PRD-008 Intelligence Export Engine
+
+export_lifecycle:
+  version: "1.0.0"
+
+  # ============================================
+  # STATE MACHINE
+  # ============================================
+  #
+  #   draft -------> active -------> deprecated -------> archived
+  #     |              |                 |
+  #     |              +-> active        +-> active (revalidated)
+  #     |                  (updated)
+  #     +-> deleted (never published)
+  #
+  states:
+    draft:
+      description: "Criado mas nao validado pelo quality gate"
+      allowed_transitions: ["active", "deleted"]
+      auto_actions: []
+      entry_condition: "Criacao por transformer (pill-forge, skill-smith, asteroid-belt)"
+
+    active:
+      description: "Validado e disponivel para injecao"
+      allowed_transitions: ["active", "deprecated"]
+      auto_actions:
+        - "Adicionar a _registry.yaml"
+        - "Atualizar usage_stats em cada injecao"
+        - "Verificar shelf_life_days periodicamente"
+      entry_condition: "Quality gate passa (SC_PILL_001 / SC_SKILL_001 / SC_AST_001)"
+
+    deprecated:
+      description: "Superseded, stale, ou fonte contradita"
+      allowed_transitions: ["active", "archived"]
+      auto_actions:
+        - "Marcar em _registry.yaml como deprecated"
+        - "Parar de sugerir para injecao"
+        - "Notificar agents que usam este export"
+      entry_condition: "Trigger automatico ou decisao manual"
+
+    archived:
+      description: "Permanentemente retirado, mantido para historico"
+      allowed_transitions: []
+      auto_actions:
+        - "Remover de _registry.yaml active list"
+        - "Manter arquivo para auditoria (L07)"
+      entry_condition: "Decisao manual apos periodo deprecated"
+
+    deleted:
+      description: "Abandonado antes de publicar (apenas drafts)"
+      allowed_transitions: []
+      auto_actions:
+        - "Deletar arquivo"
+        - "Logar delecao"
+      entry_condition: "Apenas de draft - nunca de active/deprecated"
+
+  # ============================================
+  # TRANSITION RULES
+  # ============================================
+  transitions:
+    draft_to_active:
+      trigger: "quality_gate_pass"
+      validation: "Export passa SC_PILL_001, SC_SKILL_001, ou SC_AST_001"
+      actions:
+        - "Setar lifecycle.state = active"
+        - "Setar lifecycle.created_at = now()"
+        - "Adicionar a _registry.yaml"
+        - "Logar transicao"
+
+    active_to_active:
+      trigger: "source_updated"
+      validation: "Artifact fonte atualizado, export revalidado"
+      actions:
+        - "Atualizar conteudo do export"
+        - "Setar lifecycle.updated_at = now()"
+        - "Re-executar quality gate"
+        - "Logar atualizacao"
+
+    active_to_deprecated:
+      trigger: "auto_or_manual"
+      validation: "Razao documentada"
+      actions:
+        - "Setar lifecycle.state = deprecated"
+        - "Setar lifecycle.deprecated_at = now()"
+        - "Setar lifecycle.deprecated_reason"
+        - "Marcar em _registry.yaml"
+        - "Logar transicao"
+
+    deprecated_to_active:
+      trigger: "revalidation"
+      validation: "Conteudo revisado e aprovado, quality gate passa"
+      actions:
+        - "Atualizar conteudo"
+        - "Setar lifecycle.state = active"
+        - "Limpar deprecated_at e deprecated_reason"
+        - "Logar reativacao"
+
+    deprecated_to_archived:
+      trigger: "manual"
+      validation: "Decisao consciente de retirar permanentemente"
+      actions:
+        - "Setar lifecycle.state = archived"
+        - "Remover de _registry.yaml"
+        - "Logar archival"
+
+    draft_to_deleted:
+      trigger: "manual"
+      validation: "Draft abandonado"
+      actions:
+        - "Deletar arquivo"
+        - "Logar delecao"
+
+  # ============================================
+  # AUTO-TRIGGERS
+  # ============================================
+  triggers:
+    auto_deprecation:
+      - condition: "shelf_life_days != null AND dias_desde_criacao > shelf_life_days"
+        action: "Transicionar para deprecated"
+        reason: "Shelf life expirado"
+
+      - condition: "Artifact fonte deletado ou deprecated"
+        action: "Transicionar para deprecated"
+        reason: "Fonte invalidada"
+
+    auto_revalidation:
+      - condition: "Artifact fonte atualizado (updated_at mudou)"
+        action: "Sinalizar export para revalidacao"
+        target_state: "active (se ainda valido) ou deprecated (se divergiu)"
+
+  # ============================================
+  # TRACKING
+  # ============================================
+  tracking:
+    log_file: "40-meta/export-lifecycle-log.md"
+    format: "| {export_id} | {from_state} | {to_state} | {reason} | {timestamp} |"
+    header: |
+      # Export Lifecycle Log
+      | Export ID | From | To | Reason | Timestamp |
+      |-----------|------|----|--------|-----------|

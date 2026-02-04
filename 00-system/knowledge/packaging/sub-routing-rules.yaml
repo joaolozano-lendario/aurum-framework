@@ -1,0 +1,278 @@
+# ============================================
+# SUB-ROUTING RULES v1.0.0
+# ============================================
+# Intelligence sub-classification for ambiguous artifacts
+# Loaded by export-maestro Layer 7 (KB Integration)
+# Created: PRD-009 Native Intelligence Distribution Engine
+#
+# PROBLEMA: INS-*, PAT-*, e FWK-* sao AMBIGUOS.
+# Um INS pode ser principio puro (→PILL) ou modelo mental (→LENS).
+# Um PAT pode ser heuristica (→SKILL) ou conexao (→WIRE futuro).
+# Um FWK pode ser componentes discretos (→PILL) ou framework de pensamento (→LENS).
+#
+# SOLUCAO: Sub-routing analisa CONTEUDO do artifact (nao apenas prefixo)
+# usando signals (keywords, estrutura, frontmatter) para decidir formato.
+
+sub_routing:
+  version: "1.0.0"
+  created_by: "PRD-009"
+  confidence_threshold: 0.7  # Auto-classify if >= 0.7, ask user if < 0.7
+
+  # ============================================
+  # INS-* SUB-ROUTING
+  # ============================================
+  rules:
+    INS:
+      description: "Insights podem ser principios puros (PILL) ou modelos mentais (LENS)"
+      sub_types:
+        principle:
+          target: "pill"
+          pill_type: "heuristic"
+          description: "Verdade atomica, regra, lei, heuristica"
+
+          signals:
+            keywords:
+              - "principio"
+              - "regra"
+              - "lei"
+              - "sempre"
+              - "nunca"
+              - "atomico"
+              - "verdade"
+              - "heuristica"
+              - "axioma"
+            structural:
+              - "single_atomic_statement"
+              - "can_express_in_one_sentence"
+              - "declares_truth_not_process"
+            frontmatter:
+              - "type contains 'principle'"
+              - "type contains 'heuristic'"
+              - "type contains 'rule'"
+
+          test: "Consigo expressar isso em UMA frase declarativa?"
+
+        mental_model:
+          target: "lens"
+          lens_type: "model"
+          description: "Modelo que muda COMO voce pensa, nao apenas O QUE sabe"
+
+          signals:
+            keywords:
+              - "modelo"
+              - "modelo mental"
+              - "framework"
+              - "perspectiva"
+              - "como pensar"
+              - "vies"
+              - "bias"
+              - "cognitivo"
+              - "analise"
+              - "lens"
+              - "filtro"
+              - "mapa mental"
+            structural:
+              - "multi_dimensional_analysis"
+              - "changes_perspective_not_knowledge"
+              - "has_components_or_dimensions"
+              - "answers_how_to_think_not_what_to_know"
+            frontmatter:
+              - "type contains 'model'"
+              - "type contains 'framework'"
+              - "type contains 'mental'"
+
+          test: "Isso muda COMO eu penso, ou apenas O QUE eu sei?"
+
+      default: "pill"  # Conservative - L01 fidelidade
+      on_ambiguity: "ask_user"
+
+    # ============================================
+    # PAT-* SUB-ROUTING
+    # ============================================
+    PAT:
+      description: "Patterns podem ser heuristicas acionaveis (SKILL) ou conexoes relacionais (WIRE)"
+      sub_types:
+        heuristic:
+          target: "skill"
+          skill_type: "checklist"
+          description: "Padrao acionavel com steps executaveis"
+
+          signals:
+            keywords:
+              - "passo"
+              - "processo"
+              - "como fazer"
+              - "executar"
+              - "checklist"
+              - "workflow"
+              - "procedimento"
+              - "quando X, faca Y"
+              - "receita"
+              - "rotina"
+            structural:
+              - "has_executable_steps"
+              - "is_repeatable_procedure"
+              - "can_be_followed_as_instructions"
+            frontmatter:
+              - "pattern_type contains 'behavioral'"
+              - "pattern_type contains 'procedural'"
+              - "pattern_type contains 'actionable'"
+
+          test: "Alguem consegue SEGUIR isso como instrucoes?"
+
+        connection:
+          target: "wire"  # PRD-010 - flag for now, store as SKILL
+          wire_type: "causal"
+          description: "Padrao que CONECTA conceitos (causa-efeito, correlacao)"
+          fallback: "skill"  # Ate WIRE existir, armazenar como SKILL
+
+          signals:
+            keywords:
+              - "conexao"
+              - "implica"
+              - "causa"
+              - "efeito"
+              - "correlacao"
+              - "porque"
+              - "leva a"
+              - "resulta em"
+              - "quando X, Y acontece"
+              - "relacao"
+            structural:
+              - "relates_two_or_more_concepts"
+              - "describes_causality_not_procedure"
+              - "is_relational_not_instructional"
+            frontmatter:
+              - "pattern_type contains 'relational'"
+              - "pattern_type contains 'causal'"
+              - "pattern_type contains 'systemic'"
+
+          test: "Isso CONECTA conceitos ou INSTRUI acao?"
+
+      default: "skill"  # Conservative - most PATs are actionable
+      on_ambiguity: "ask_user"
+      wire_note: "Conexoes flagged para futuro WIRE format (PRD-010). Armazenadas como SKILL por enquanto."
+
+    # ============================================
+    # FWK-* SUB-ROUTING
+    # ============================================
+    FWK:
+      description: "Frameworks podem ser ferramentas discretas (PILL) ou lentes de pensamento (LENS)"
+      sub_types:
+        component_based:
+          target: "pill"
+          pill_type: "framework"
+          description: "Framework com componentes discretos que voce APLICA"
+
+          signals:
+            keywords:
+              - "componente"
+              - "parte"
+              - "elemento"
+              - "ferramenta"
+              - "tecnica"
+              - "metodo"
+              - "modelo"
+              - "canvas"
+              - "template"
+            structural:
+              - "has_discrete_listable_components"
+              - "is_a_tool_to_apply"
+              - "answers_what_are_the_parts"
+            frontmatter:
+              - "type contains 'tool'"
+              - "type contains 'technique'"
+              - "type contains 'canvas'"
+
+          test: "Consigo LISTAR os componentes como itens discretos?"
+
+        thinking_framework:
+          target: "lens"
+          lens_type: "framework"
+          description: "Framework que muda sua PERSPECTIVA de analise"
+
+          signals:
+            keywords:
+              - "analise"
+              - "perspectiva"
+              - "lens"
+              - "como pensar sobre"
+              - "enquadramento"
+              - "reframe"
+              - "vies"
+              - "ponto de vista"
+              - "paradigma"
+            structural:
+              - "changes_how_you_see_not_what_you_do"
+              - "is_analytical_not_procedural"
+              - "answers_how_to_think_about_this"
+            frontmatter:
+              - "type contains 'analytical'"
+              - "type contains 'lens'"
+              - "type contains 'perspective'"
+
+          test: "Isso muda minha PERSPECTIVA ou me da uma FERRAMENTA?"
+
+      default: "pill"  # Conservative
+      on_ambiguity: "ask_user"
+
+  # ============================================
+  # DIRECT ROUTING (no sub-classification needed)
+  # ============================================
+  direct:
+    MTH:
+      target: "skill"
+      skill_type: "workflow"
+      reason: "Metodologias sao processos executaveis por definicao"
+    CTI:
+      target: "asteroid"
+      reason: "Content ideas sao micro-impactos por definicao"
+
+  # ============================================
+  # SUB-ROUTING ALGORITHM
+  # ============================================
+  algorithm: |
+    function sub_route(artifact):
+      type = parse_prefix(artifact.id)
+
+      # Direct routing (unambiguous types)
+      if type in [MTH, CTI]:
+        return direct[type].target
+
+      # Sub-routing (ambiguous types)
+      if type in [INS, PAT, FWK]:
+        rule = rules[type]
+        scores = {}
+
+        for sub_type in rule.sub_types:
+          score = 0
+          # Keyword matching (weight: 0.4)
+          keyword_hits = count_matches(artifact.content, sub_type.signals.keywords)
+          score += (keyword_hits / len(sub_type.signals.keywords)) * 0.4
+
+          # Structural analysis (weight: 0.35)
+          struct_hits = evaluate_structure(artifact, sub_type.signals.structural)
+          score += (struct_hits / len(sub_type.signals.structural)) * 0.35
+
+          # Frontmatter hints (weight: 0.25)
+          fm_hits = check_frontmatter(artifact, sub_type.signals.frontmatter)
+          score += (fm_hits / len(sub_type.signals.frontmatter)) * 0.25
+
+          scores[sub_type] = score
+
+        best = max(scores)
+        if best.score >= confidence_threshold:
+          return best.target  # Auto-classify
+        else:
+          return ask_user(artifact, scores)  # Human decision
+
+      return REJECT  # Unknown type
+
+  # ============================================
+  # LOGGING
+  # ============================================
+  logging:
+    file: "40-meta/sub-routing-log.md"
+    format: |
+      | Artifact ID | Type | Sub-Type | Target | Confidence | Auto/Manual | Timestamp |
+    purpose: "Rastreabilidade L07 + dados para pattern-harvester"

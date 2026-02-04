@@ -1,0 +1,115 @@
+# ============================================
+# KNOWLEDGE LENSES REGISTRY
+# ============================================
+# Central index de todas as lenses do sistema
+# Auto-updated pelo lens-crafter agent
+# Created: PRD-009 Native Intelligence Distribution Engine
+
+registry:
+  version: "1.0.0"
+  last_updated: "2026-02-03"
+  total_lenses: 1
+
+# ============================================
+# LENSES BY DOMAIN
+# ============================================
+domains:
+  epistemology:
+    count: 1
+    lenses:
+      - id: "LENS-MDL-epistemology-20260203-001"
+        name: "Approval-Incentive Distortion Lens"
+        type: "mental-model"
+        confidence: 0.80
+        source: "INS-20260129-003"
+        created: "2026-02-03"
+        yaml_path: "33-lenses/epistemology/LENS-MDL-epistemology-20260203-001.yaml"
+        native_path: "33-lenses/_native/LENS-MDL-epistemology-20260203-001.md"
+
+  strategy:
+    count: 0
+    lenses: []
+
+  thinking:
+    count: 0
+    lenses: []
+
+  analysis:
+    count: 0
+    lenses: []
+
+  pkm:
+    count: 0
+    lenses: []
+
+  decision-making:
+    count: 0
+    lenses: []
+
+  leadership:
+    count: 0
+    lenses: []
+
+# ============================================
+# LENSES BY TYPE
+# ============================================
+by_type:
+  mental-model:
+    count: 1
+    lenses:
+      - "LENS-MDL-epistemology-20260203-001"
+
+  analytical-framework:
+    count: 0
+    lenses: []
+
+  reasoning-tool:
+    count: 0
+    lenses: []
+
+  perspective:
+    count: 0
+    lenses: []
+
+# ============================================
+# APPLICATION STATS
+# ============================================
+stats:
+  total_applications: 0
+  most_used_lenses: []
+  agents_with_lenses:
+    - agent: "refinery-maestro"
+      active_lenses: []
+    - agent: "evolution-architect"
+      active_lenses: []
+
+# ============================================
+# QUALITY METRICS
+# ============================================
+quality:
+  average_confidence: 0.80
+  lenses_above_threshold: 1  # confidence >= 0.6
+  pending_validation: []
+  blind_spot_coverage: 100  # % of lenses with what_it_hides filled
+
+# ============================================
+# COMPLEMENTARY PAIRS
+# ============================================
+complementary_pairs: []
+  # Example:
+  # - lens_a: "LENS-MDL-cynefin-001"
+  #   lens_b: "LENS-AFW-mece-001"
+  #   reason: "Cynefin classifica tipo de problema, MECE decompoe"
+
+# ============================================
+# PENDING LENSES (queue for creation)
+# ============================================
+pending_creation:
+  - domain: "strategy"
+    suggested: ["Cynefin", "Porter's Five Forces", "SWOT", "Blue Ocean"]
+  - domain: "thinking"
+    suggested: ["Mental Models Lattice", "First Principles", "Inversion", "Second-Order Thinking"]
+  - domain: "analysis"
+    suggested: ["MECE", "JTBD", "Root Cause Analysis", "5 Whys"]
+  - domain: "pkm"
+    suggested: ["Zettelkasten Thinking", "Progressive Summarization Lens", "CODE Framework"]

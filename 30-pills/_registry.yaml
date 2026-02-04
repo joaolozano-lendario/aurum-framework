@@ -1,0 +1,106 @@
+# ============================================
+# KNOWLEDGE PILLS REGISTRY
+# ============================================
+# Central index de todas as pills do sistema
+# Auto-updated pelo pill-factory agent
+
+registry:
+  version: "1.0.0"
+  last_updated: "2026-02-03T12:00:00Z"
+  total_pills: 2
+
+# ============================================
+# PILLS BY DOMAIN
+# ============================================
+domains:
+  copywriting:
+    count: 0
+    pills: []
+
+  marketing:
+    count: 0
+    pills: []
+
+  productivity:
+    count: 0
+    pills: []
+
+  systems:
+    count: 1
+    pills:
+      - id: "PILL-SYS-20260203-001"
+        name: "State Isolation Enables Safe Experimentation"
+        type: "principle"
+        confidence: 0.9
+        file: "30-pills/systems/PILL-SYS-20260203-001.yaml"
+        native: "30-pills/_native/PILL-SYS-20260203-001.md"
+
+  pkm:
+    count: 1
+    pills:
+      - id: "PILL-PKM-20260203-001"
+        name: "Connections Over Storage - O Verdadeiro Valor do PKM"
+        type: "principle"
+        confidence: 0.95
+        file: "30-pills/pkm/PILL-PKM-20260203-001.yaml"
+        native: "30-pills/_native/PILL-PKM-20260203-001.md"
+
+# ============================================
+# PILLS BY TYPE
+# ============================================
+by_type:
+  technique:
+    count: 0
+    pills: []
+
+  framework:
+    count: 0
+    pills: []
+
+  heuristic:
+    count: 0
+    pills: []
+
+  pattern:
+    count: 0
+    pills: []
+
+  principle:
+    count: 2
+    pills:
+      - "PILL-SYS-20260203-001"
+      - "PILL-PKM-20260203-001"
+
+# ============================================
+# INJECTION STATS
+# ============================================
+stats:
+  total_injections: 0
+  most_used_pills: []
+  agents_with_pills:
+    - agent: "content-alchemist"
+      active_pills: []
+    - agent: "copy-crafter"
+      active_pills: []
+    - agent: "knowledge-weaver"
+      active_pills:
+        - "PILL-PKM-20260203-001"
+
+# ============================================
+# QUALITY METRICS
+# ============================================
+quality:
+  average_confidence: 0.925
+  pills_above_threshold: 2  # confidence >= 0.6
+  pending_validation: []
+
+# ============================================
+# PENDING PILLS (queue for creation)
+# ============================================
+pending_creation:
+  - domain: "copywriting"
+    suggested: ["AIDA", "PAS", "Hook-Story-Offer", "Gary Halbert techniques"]
+  - domain: "marketing"
+    suggested: ["Funnel stages", "JTBD", "Positioning"]
+  - domain: "productivity"
+    suggested: ["Timeboxing", "Deep Work", "GTD principles"]

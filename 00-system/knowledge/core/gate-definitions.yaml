@@ -1,0 +1,691 @@
+# AURUM Gate Definitions
+# Executable gate patterns for quality control
+#
+# Used by: all commands that implement gates
+# Pattern: Each gate has condition, on_pass, on_fail with AskUserQuestion
+
+metadata:
+  system: "COGNITIVE REFINERY"
+  codename: "AURUM"
+  version: "1.0.0"
+  purpose: "Define executable gate logic for consistent quality control"
+
+# ============================================
+# EXTRACTION GATES (G0-G3)
+# ============================================
+extraction_gates:
+
+  G0_SOURCE_VALIDATION:
+    id: "G0"
+    name: "Source Validation Gate"
+    phase_transition: "P0 → P1"
+    question: "Is this input worth processing?"
+
+    condition:
+      metric: "density_score"
+      operator: ">="
+      threshold: 5
+
+    evaluation:
+      auto_pass: "density_score >= 5"
+      ask_user: "density_score >= 3 AND density_score < 5"
+      auto_fail: "density_score < 3"
+
+    on_pass:
+      action: "CONTINUE"
+      log: "G0 PASS: density={score}/10"
+      next: "P1-DECODE"
+
+    on_ask:
+      tool: "AskUserQuestion"
+      question: "Densidade {score}/10 (abaixo do ideal). Processar?"
+      options:
+        - label: "Processar mesmo assim"
+          action: "CONTINUE"
+        - label: "Cancelar extração"
+          action: "ABORT"
+
+    on_fail:
+      action: "ABORT"
+      log: "G0 FAIL: density={score}/10 too low"
+      message: "Input com densidade muito baixa para processamento"
+
+  G1_ROUTING_APPROVAL:
+    id: "G1"
+    name: "Routing Approval Gate"
+    phase_transition: "P1 → P2"
+    question: "Is the extraction plan correct?"
+
+    condition:
+      metric: "user_approval"
+      operator: "=="
+      threshold: true
+
+    evaluation:
+      always_ask: true  # G1 always requires user confirmation
+
+    on_ask:
+      tool: "AskUserQuestion"
+      question: "Plano de extração com ~{estimated_yield} artifacts. Aprovar?"
+      options:
+        - label: "Aprovar e extrair (Recomendado)"
+          action: "CONTINUE"
+        - label: "Ajustar lenses"
+          action: "MODIFY"
+          followup: "Quais lenses desabilitar?"
+        - label: "Cancelar"
+          action: "ABORT"
+
+    on_pass:
+      action: "CONTINUE"
+      log: "G1 PASS: user approved routing plan"
+      next: "P2-EXTRACT"
+
+    on_modify:
+      action: "LOOP"
+      log: "G1 MODIFY: adjusting lenses"
+      next: "P1-DECODE"
+
+    on_fail:
+      action: "ABORT"
+      log: "G1 FAIL: user cancelled"
+
+  G2_EXTRACTION_QUALITY:
+    id: "G2"
+    name: "Extraction Quality Gate"
+    phase_transition: "P2 → P3"
+    question: "Did extraction meet quality threshold?"
+
+    condition:
+      metric: "actual_yield"
+      operator: ">="
+      threshold: "estimated_yield * 0.7"
+
+    evaluation:
+      auto_pass: "actual_yield >= estimated_yield * 0.7"
+      ask_user: "actual_yield > 0 AND actual_yield < estimated_yield * 0.7"
+      auto_fail: "actual_yield == 0"
+
+    on_pass:
+      action: "CONTINUE"
+      log: "G2 PASS: {actual_yield} artifacts extracted"
+      next: "P3-SYNTHESIZE"
+
+    on_ask:
+      tool: "AskUserQuestion"
+      question: "Extraídos {actual_yield} artifacts (abaixo de ~{estimated_yield}). Opções:"
+      options:
+        - label: "Aceitar resultados parciais"
+          action: "CONTINUE"
+        - label: "Re-extrair com threshold relaxado"
+          action: "RETRY"
+        - label: "Cancelar"
+          action: "ABORT"
+
+    on_fail:
+      action: "ABORT"
+      log: "G2 FAIL: zero artifacts extracted"
+      message: "Nenhum artifact extraído. Verifique o input."
+
+  G3_VAULT_OUTPUT:
+    id: "G3"
+    name: "Vault Output Gate"
+    phase_transition: "P4 → P5"
+    question: "Are all artifacts valid for vault?"
+
+    condition:
+      metric: "validation_errors"
+      operator: "=="
+      threshold: 0
+
+    checks:
+      - name: "file_exists"
+        description: "Arquivo foi criado"
+        tool: "Glob"
+      - name: "frontmatter_valid"
+        description: "Frontmatter completo"
+        required_fields: ["type", "id", "title", "tags", "related"]
+      - name: "minimum_links"
+        description: "Mínimo 2 [[wiki links]]"
+        min_count: 2
+      - name: "correct_folder"
+        description: "Arquivo na pasta correta"
+
+    evaluation:
+      auto_pass: "all checks pass"
+      auto_fix: "minor issues (missing date, case in tags)"
+      ask_user: "major issues (broken links, wrong folder)"
+
+    on_pass:
+      action: "CONTINUE"
+      log: "G3 PASS: all {n} artifacts validated"
+      next: "P5-DELIVER"
+
+    on_auto_fix:
+      action: "FIX_AND_CONTINUE"
+      log: "G3 AUTO-FIX: {n} minor issues corrected"
+      fixes:
+        - "Add missing extraction_date"
+        - "Normalize tag case to lowercase"
+        - "Add generic related links if < 2"
+
+    on_ask:
+      tool: "AskUserQuestion"
+      question: "Encontrados {n} issues que precisam atenção:"
+      options:
+        - label: "Corrigir automaticamente"
+          action: "AUTO_FIX"
+        - label: "Revisar cada issue"
+          action: "REVIEW"
+        - label: "Ignorar e continuar"
+          action: "CONTINUE"
+
+# ============================================
+# NORMALIZER GATES (GN0-GN2)
+# ============================================
+normalizer_gates:
+
+  GN0_SCOPE_VALIDATION:
+    id: "GN0"
+    name: "Scope Validation Gate"
+    phase_transition: "N0 → N1"
+    question: "Is the normalization scope valid?"
+
+    condition:
+      metric: "artifacts_found"
+      operator: ">"
+      threshold: 0
+
+    evaluation:
+      auto_pass: "artifacts_found > 0"
+      auto_fail: "artifacts_found == 0"
+
+    on_pass:
+      action: "CONTINUE"
+      log: "GN0 PASS: {n} artifacts in scope"
+      next: "N1-DIAGNOSE"
+
+    on_fail:
+      action: "ABORT"
+      log: "GN0 FAIL: no artifacts found in scope"
+      message: "Nenhum artifact encontrado no escopo selecionado"
+
+  GN1_FIX_VERIFICATION:
+    id: "GN1"
+    name: "Fix Verification Gate"
+    phase_transition: "N2 → N3"
+    question: "Were all fixes applied correctly?"
+
+    condition:
+      metric: "fixes_verified"
+      operator: "=="
+      threshold: "fixes_attempted"
+
+    evaluation:
+      auto_pass: "all fixes verified"
+      ask_user: "some fixes failed"
+
+    on_pass:
+      action: "CONTINUE"
+      log: "GN1 PASS: {n}/{n} fixes verified"
+      next: "N3-REPORT"
+
+    on_ask:
+      tool: "AskUserQuestion"
+      question: "{failed} fixes falharam. Opções:"
+      options:
+        - label: "Continuar com fixes parciais"
+          action: "CONTINUE"
+        - label: "Retry fixes que falharam"
+          action: "RETRY"
+        - label: "Abortar normalização"
+          action: "ABORT"
+
+  GN2_REPORT_COMPLETE:
+    id: "GN2"
+    name: "Report Complete Gate"
+    phase_transition: "N3 → N4"
+    question: "Is the health report complete?"
+
+    condition:
+      metric: "health_score_calculated"
+      operator: "=="
+      threshold: true
+
+    evaluation:
+      auto_pass: "score calculated and all dimensions present"
+      auto_fail: "score calculation failed"
+
+    on_pass:
+      action: "CONTINUE"
+      log: "GN2 PASS: health score {score}/100 ({grade})"
+      next: "N4-UPDATE"
+
+# ============================================
+# META-LEARNING GATES (GML0-GML1)
+# ============================================
+meta_learning_gates:
+
+  GML0_DATA_VALIDATION:
+    id: "GML0"
+    name: "Data Validation Gate"
+    phase_transition: "ML1 → ML2"
+    question: "Is there enough data for reflection?"
+
+    condition:
+      metric: "operations_found"
+      operator: ">="
+      threshold: 1
+
+    evaluation:
+      auto_pass: "operations_found >= 1"
+      auto_fail: "operations_found == 0"
+
+    on_pass:
+      action: "CONTINUE"
+      log: "GML0 PASS: {n} operations to analyze"
+      next: "ML2-ANALYZE"
+
+    on_fail:
+      action: "ABORT"
+      log: "GML0 FAIL: no operations found"
+      message: "Dados insuficientes para reflexão"
+
+  GML1_LEARNING_VALIDATION:
+    id: "GML1"
+    name: "Learning Validation Gate"
+    phase_transition: "ML3 → UPDATE"
+    question: "Is the learning log valid?"
+
+    condition:
+      metric: "learning_log_valid"
+      operator: "=="
+      threshold: true
+
+    checks:
+      - "File created in 60-meta-learning/logs/"
+      - "Frontmatter complete"
+      - "Observation is factual (not opinion)"
+      - "Analysis has causal chain"
+
+    evaluation:
+      auto_pass: "all checks pass"
+      auto_fix: "minor issues"
+
+    on_pass:
+      action: "CONTINUE"
+      log: "GML1 PASS: learning log validated"
+      next: "UPDATE-STATE"
+
+# ============================================
+# EVOLUTION GATES (GE0-GE1)
+# ============================================
+evolution_gates:
+
+  GE0_FEASIBILITY:
+    id: "GE0"
+    name: "Feasibility Gate"
+    phase_transition: "E1 → E2"
+    question: "Is the evolution proposal feasible and aligned?"
+
+    checks:
+      - name: "technical_feasibility"
+        question: "Can this be implemented with current tools?"
+      - name: "law_compliance"
+        question: "Does this align with the 10 Laws?"
+      - name: "evidence_based"
+        question: "Is there sufficient evidence from meta-learning?"
+
+    evaluation:
+      auto_pass: "all checks pass"
+      ask_user: "any check uncertain"
+      auto_fail: "any check definitively fails"
+
+    on_pass:
+      action: "CONTINUE"
+      log: "GE0 PASS: proposal feasible and aligned"
+      next: "E2-DRAFT_PRD"
+
+    on_ask:
+      tool: "AskUserQuestion"
+      question: "Proposta tem incertezas em {uncertain_checks}. Continuar?"
+      options:
+        - label: "Continuar mesmo assim"
+          action: "CONTINUE"
+        - label: "Modificar proposta"
+          action: "MODIFY"
+        - label: "Cancelar"
+          action: "ABORT"
+
+  GE1_PRD_COMPLETE:
+    id: "GE1"
+    name: "PRD Complete Gate"
+    phase_transition: "E2 → SUBMIT"
+    question: "Is the PRD complete and ready for review?"
+
+    required_sections:
+      - "Problem Statement"
+      - "Proposed Solution"
+      - "Evidence (from meta-learning)"
+      - "Implementation Plan"
+      - "Success Metrics"
+      - "Rollback Plan"
+
+    evaluation:
+      auto_pass: "all sections present and non-empty"
+      ask_user: "any section missing or incomplete"
+
+    on_pass:
+      action: "CONTINUE"
+      log: "GE1 PASS: PRD complete"
+      next: "SUBMIT-FOR-REVIEW"
+
+# ============================================
+# DOCUMENTATION GATES (GD0-GD2)
+# ============================================
+documentation_gates:
+
+  GD0_SCOPE_VALIDATION:
+    id: "GD0"
+    name: "Documentation Scope Gate"
+    phase_transition: "D0 → D1"
+    question: "Is the documentation target valid?"
+
+    condition:
+      metric: "target_exists"
+      operator: "=="
+      threshold: true
+
+    on_pass:
+      action: "CONTINUE"
+      next: "D1-GENERATE"
+
+    on_fail:
+      action: "ABORT"
+      message: "Target para documentação não existe"
+
+  GD1_GENERATION_COMPLETE:
+    id: "GD1"
+    name: "Generation Complete Gate"
+    phase_transition: "D2 → D3"
+    question: "Were all documentation files generated?"
+
+    condition:
+      metric: "files_created"
+      operator: "=="
+      threshold: "files_expected"
+
+    on_pass:
+      action: "CONTINUE"
+      next: "D3-INDEX"
+
+    on_ask:
+      tool: "AskUserQuestion"
+      question: "Gerados {created}/{expected} arquivos. Continuar?"
+
+  GD2_QUALITY_CHECK:
+    id: "GD2"
+    name: "Documentation Quality Gate"
+    phase_transition: "D4 → COMPLETE"
+    question: "Does documentation meet quality standards?"
+
+    metrics:
+      - name: "coverage"
+        threshold: 80
+        description: "% of artifacts documented"
+      - name: "freshness"
+        threshold: 7
+        description: "Max days since last update"
+
+    on_pass:
+      action: "COMPLETE"
+      log: "GD2 PASS: documentation quality OK"
+
+# ============================================
+# DEEP MINER GATES (DM-G0 to DM-G3)
+# ============================================
+deep_miner_gates:
+
+  DM_G0_MANIFEST_APPROVAL:
+    id: "DM-G0"
+    name: "Manifest Approval Gate"
+    phase_transition: "DM-P0 → DM-P1"
+    question: "Is the mining manifest approved by user?"
+
+    condition:
+      metric: "user_approval"
+      operator: "=="
+      threshold: true
+
+    evaluation:
+      always_ask: true  # DM-G0 always requires user confirmation (last interaction)
+
+    on_ask:
+      tool: "AskUserQuestion"
+      question: "Manifest com {n} targets. Aprovar?"
+      options:
+        - label: "Aprovar e rodar AGORA"
+          action: "CONTINUE_FOREGROUND"
+        - label: "Aprovar e rodar em BACKGROUND"
+          action: "CONTINUE_BACKGROUND"
+        - label: "Ajustar targets"
+          action: "MODIFY"
+        - label: "Cancelar"
+          action: "ABORT"
+
+    on_pass:
+      action: "CONTINUE"
+      log: "DM-G0 PASS: manifest approved with {n} targets"
+      next: "DM-P1-DISCOVERY"
+
+  DM_G1_DISCOVERY_CHECKPOINT:
+    id: "DM-G1"
+    name: "Discovery Checkpoint Gate"
+    phase_transition: "DM-P1 → DM-P2"
+    question: "Is discovery complete and valid?"
+
+    condition:
+      metric: "targets_discovered"
+      operator: ">="
+      threshold: 1
+
+    evaluation:
+      auto_pass: "targets_discovered >= 1"
+      auto_fail: "targets_discovered == 0"
+
+    on_pass:
+      action: "CONTINUE"
+      log: "DM-G1 PASS: {n} targets ready for harvest"
+      checkpoint: "Update STATE.yaml with discovery progress"
+      next: "DM-P2-HARVEST"
+
+    on_fail:
+      action: "ABORT"
+      log: "DM-G1 FAIL: no valid targets discovered"
+      message: "Nenhum target valido descoberto"
+
+  DM_G2_HARVEST_VALIDATION:
+    id: "DM-G2"
+    name: "Harvest Validation Gate"
+    phase_transition: "DM-P2 → DM-P3"
+    question: "Was harvest successful for enough targets?"
+
+    condition:
+      metric: "harvest_success_rate"
+      operator: ">="
+      threshold: 0.5  # At least 50% success
+
+    evaluation:
+      auto_pass: "harvest_success_rate >= 0.5"
+      auto_fail: "harvest_success_rate == 0"
+
+    on_pass:
+      action: "CONTINUE"
+      log: "DM-G2 PASS: {succeeded}/{attempted} targets harvested"
+      next: "DM-P3-REFINE"
+
+    on_partial:
+      action: "CONTINUE_WITH_WARNING"
+      log: "DM-G2 PARTIAL: {succeeded}/{attempted} targets, continuing with partial"
+      warning: "Some targets failed to harvest"
+
+    on_fail:
+      action: "ABORT"
+      log: "DM-G2 FAIL: all harvests failed"
+      message: "Todos os targets falharam no harvest"
+
+  DM_G3_FINAL_VALIDATION:
+    id: "DM-G3"
+    name: "Final Validation Gate"
+    phase_transition: "DM-P4 → DM-P5"
+    question: "Are all artifacts valid and vault healthy?"
+
+    checks:
+      - name: "artifacts_created"
+        condition: "count > 0"
+      - name: "frontmatter_valid"
+        condition: "sample 20% pass"
+      - name: "vault_health_maintained"
+        condition: "health_score not decreased"
+
+    evaluation:
+      auto_pass: "all checks pass"
+      auto_fix: "minor issues"
+
+    on_pass:
+      action: "CONTINUE"
+      log: "DM-G3 PASS: {n} artifacts validated"
+      next: "DM-P5-REPORT"
+
+    on_auto_fix:
+      action: "FIX_AND_CONTINUE"
+      log: "DM-G3 AUTO-FIX: {n} minor issues corrected"
+
+# ============================================
+# PACKAGING GATES (GP0-GP1) - PRD-008
+# ============================================
+packaging_gates:
+
+  GP0_PACKAGING_INPUT:
+    id: "GP0"
+    name: "Packaging Input Validation"
+    phase_transition: "P5 → P6"
+    question: "Artifacts validos para packaging?"
+
+    condition:
+      metric: "packageable_artifacts_count"
+      operator: ">="
+      threshold: 1
+
+    evaluation:
+      auto_pass: "count >= 1 AND packaging_enabled"
+      ask_user: "packaging_enabled AND count == 0"
+      auto_fail: "packaging_disabled"
+
+    checks:
+      - name: "has_packageable"
+        condition: "count >= 1"
+      - name: "confidence_threshold"
+        condition: "artifact.confidence >= format_threshold"
+      - name: "not_orphan"
+        condition: "artifact.connections >= 2"
+      - name: "not_deprecated"
+        condition: "artifact.status != deprecated"
+
+    on_pass:
+      action: "CONTINUE"
+      log: "GP0 PASS: {count} artifacts para packaging"
+      next: "P6-ROUTE"
+
+    on_ask:
+      tool: "AskUserQuestion"
+      question: "Nenhum artifact packageavel automaticamente. Selecionar manualmente?"
+      options:
+        - label: "Selecionar artifacts"
+          action: "MODIFY"
+        - label: "Pular packaging"
+          action: "SKIP"
+
+    on_fail:
+      action: "SKIP"
+      log: "GP0 SKIP: packaging desabilitado"
+
+  GP1_PACKAGE_QUALITY:
+    id: "GP1"
+    name: "Package Quality Gate"
+    phase_transition: "P6-TRANSFORM → P6-COMPLETE"
+    question: "Todos exports passam quality gate do respectivo schema?"
+
+    condition:
+      metric: "all_exports_valid"
+      operator: "=="
+      threshold: true
+
+    checks:
+      - name: "yaml_valid"
+        condition: "valid YAML syntax"
+      - name: "schema_compliant"
+        condition: "passes SC_PILL_001 / SC_SKILL_001 / SC_AST_001"
+      - name: "confidence_inherited"
+        condition: "export.confidence <= source.confidence"
+      - name: "provenance_traced"
+        condition: "metadata.provenance.artifact_id non-empty"
+
+    evaluation:
+      auto_pass: "all exports pass respective quality gate"
+      ask_user: "some exports have warnings but no critical failures"
+      auto_fail: "critical schema violations in any export"
+
+    on_pass:
+      action: "CONTINUE"
+      log: "GP1 PASS: {count} exports validos"
+      next: "P6-REGISTRY-UPDATE"
+
+    on_ask:
+      tool: "AskUserQuestion"
+      question: "{warnings} exports com warnings. Aceitar?"
+      options:
+        - label: "Aceitar com warnings"
+          action: "CONTINUE"
+        - label: "Corrigir e re-validar"
+          action: "RETRY"
+
+    on_fail:
+      action: "FIX_AND_RETRY"
+      max_retries: 2
+      log: "GP1 FAIL: fixing schema issues"
+
+# ============================================
+# GATE EXECUTION PATTERN
+# ============================================
+execution_pattern: |
+  Para executar um gate, siga este padrão:
+
+  1. AVALIAR CONDIÇÃO
+     ```
+     gate_result = evaluate(gate.condition)
+     ```
+
+  2. DETERMINAR AÇÃO
+     ```
+     if gate_result == AUTO_PASS:
+       action = gate.on_pass.action
+     elif gate_result == ASK_USER:
+       action = AskUserQuestion(gate.on_ask)
+     elif gate_result == AUTO_FAIL:
+       action = gate.on_fail.action
+     ```
+
+  3. LOGAR DECISÃO
+     ```
+     EXECUTE: Edit 40-meta/handoff-log.md
+       Append gate_decision entry
+     ```
+
+  4. EXECUTAR AÇÃO
+     ```
+     if action == CONTINUE: proceed to next phase
+     if action == ABORT: stop pipeline, report to user
+     if action == MODIFY: loop back with modifications
+     if action == RETRY: re-execute previous phase
+     ```

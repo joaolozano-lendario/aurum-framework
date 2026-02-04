@@ -1,0 +1,136 @@
+# Extraction Lens Patterns
+# How each lens identifies and extracts its target type
+
+metadata:
+  system: "COGNITIVE REFINERY"
+  version: "1.0.0"
+
+patterns:
+
+  methodology_detection:
+    name: "Methodology Detection Patterns"
+    lens: "methodology-distiller"
+
+    linguistic_signals:
+      sequential:
+        - "First... then... next... finally..."
+        - "Step 1... Step 2..."
+        - "The process starts with..."
+        - "Before you can X, you need to Y"
+
+      conditional:
+        - "If X happens, do Y"
+        - "When you see X, it means..."
+        - "In case of X, always..."
+
+      transformational:
+        - "I went from X to Y by doing Z"
+        - "The way to achieve X is..."
+        - "What changed everything was..."
+
+      habitual:
+        - "Every time I..."
+        - "My routine is..."
+        - "I always start by..."
+
+    extraction_template:
+      name: "Methodology name"
+      transformation: "FROM → TO → VIA"
+      phases: "Ordered list of steps"
+      principles: "Underlying principles"
+      anti_patterns: "What NOT to do"
+      application: "How to use this"
+
+  framework_detection:
+    name: "Framework Detection Patterns"
+    lens: "framework-crystallizer"
+
+    linguistic_signals:
+      categorization:
+        - "There are X types of..."
+        - "I categorize these as..."
+        - "The three pillars are..."
+
+      comparison:
+        - "X differs from Y in..."
+        - "While X focuses on... Y focuses on..."
+        - "The trade-off between X and Y..."
+
+      spectrum:
+        - "On one end... on the other..."
+        - "It's a spectrum from... to..."
+        - "Somewhere between X and Y..."
+
+      matrix:
+        - "When X is high and Y is low..."
+        - "Combining X with Y gives..."
+        - "The intersection of..."
+
+    extraction_template:
+      name: "Framework name"
+      type: "matrix | spectrum | hierarchy | canvas | cycle | heuristic"
+      visual: "ASCII diagram"
+      components: "Defined elements"
+      use_cases: "When to use"
+      anti_use_cases: "When NOT to use"
+
+  insight_detection:
+    name: "Insight Detection Patterns"
+    lens: "insight-miner"
+
+    linguistic_signals:
+      causal:
+        - "X causes Y because..."
+        - "The reason X works is..."
+        - "The underlying mechanism is..."
+
+      universal:
+        - "This always..."
+        - "In every case..."
+        - "The universal principle is..."
+
+      contrarian:
+        - "Most people think X but actually..."
+        - "The counterintuitive truth is..."
+        - "Against conventional wisdom..."
+
+      paradoxical:
+        - "The more X, the less Y"
+        - "Paradoxically..."
+        - "X and Y seem opposed but..."
+
+    extraction_template:
+      name: "Insight name"
+      type: "principle | anti-pattern | paradox | connection | law | heuristic"
+      formulation: "Crisp one-line statement"
+      depth: "WHY this is true"
+      universality: "Where else it applies"
+      connections: "Related insights"
+      limitations: "Counter-examples"
+
+  content_detection:
+    name: "Content Idea Detection Patterns"
+    lens: "content-alchemist"
+
+    signals:
+      high_shareability:
+        - "Surprising data or statistics"
+        - "Personal transformation stories"
+        - "Contrarian or provocative claims"
+        - "Simple frameworks with visual potential"
+        - "Practical how-to with clear results"
+
+      hook_potential:
+        - "Challenges common beliefs"
+        - "Uses specific numbers"
+        - "Has before/after contrast"
+        - "Contains memorable metaphor"
+        - "Evokes curiosity gap"
+
+    extraction_template:
+      name: "Content idea title / hook"
+      audience: "Who would care"
+      format: "thread | post | video | newsletter | carousel | blog"
+      outline: "3-5 bullet brief"
+      source_artifact: "Link to insight/framework/methodology"
+      shareability: "0-10 score"

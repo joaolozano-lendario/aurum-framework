@@ -1,0 +1,251 @@
+# AURUM Input Classification Heuristics
+# How to classify and route different input types
+#
+# Used by: source-decoder (P0), refinery-maestro (P1)
+
+metadata:
+  system: "COGNITIVE REFINERY"
+  codename: "AURUM"
+  version: "1.1.0"
+  purpose: "Systematic classification of inputs for optimal extraction routing"
+
+# ============================================
+# INPUT TYPE TAXONOMY
+# ============================================
+input_types:
+
+  transcript:
+    id: "transcript"
+    description: "Transcription of spoken content (meeting, interview, podcast, talk)"
+    detection_signals:
+      - "Speaker labels (Speaker 1:, [Host]:, etc.)"
+      - "Timestamps ([00:15:30])"
+      - "Filler words (um, uh, like, you know)"
+      - "Conversational markers (So, Well, I mean)"
+      - "Turn-taking patterns"
+    normalization:
+      - "Remove filler words (preserve in [filler] if ambiguous)"
+      - "Identify and label speakers"
+      - "Mark timestamps at segment boundaries"
+      - "Flag [unclear] passages"
+      - "Merge speaker continuations"
+    typical_density: "4-7 (varies by speaker expertise)"
+    best_lenses: ["methodology", "insight", "content"]
+    notes: "Rich in implicit methodologies and personal insights; frameworks are rare"
+
+  article:
+    id: "article"
+    description: "Written long-form content (blog post, news article, essay, newsletter)"
+    detection_signals:
+      - "Clear title/headline"
+      - "Paragraph structure with headings"
+      - "Author byline"
+      - "Published date"
+      - "No speaker labels"
+    normalization:
+      - "Preserve original structure"
+      - "Remove navigation, ads, boilerplate"
+      - "Extract metadata (author, date, publication)"
+      - "Identify key sections"
+    typical_density: "5-8 (structured content tends to be denser)"
+    best_lenses: ["framework", "insight", "methodology", "content"]
+    notes: "Balanced across all lenses; structural thinking often explicit"
+
+  video_notes:
+    id: "video_notes"
+    description: "Notes or summaries from video content (YouTube, course, webinar)"
+    detection_signals:
+      - "Timestamp references"
+      - "Screenshot markers or visual descriptions"
+      - "Abbreviated notes style"
+      - "Section markers aligned to video segments"
+    normalization:
+      - "Expand abbreviations where possible"
+      - "Mark gaps where visual content was referenced but not described"
+      - "Reconstruct logical flow from fragmented notes"
+      - "Flag [visual context missing] for unexplained references"
+    typical_density: "3-6 (notes are lossy compression of original)"
+    best_lenses: ["methodology", "framework", "content"]
+    notes: "Often incomplete; gap-filling needed. Methodologies well-captured when demonstrative."
+
+  social_post:
+    id: "social_post"
+    description: "Social media content (Twitter/X thread, LinkedIn post, Reddit post, Instagram caption)"
+    detection_signals:
+      - "Short paragraphs or numbered points"
+      - "Hashtags"
+      - "Engagement-optimized language"
+      - "Thread structure (1/, 2/, etc.)"
+      - "Character-limited formatting"
+    normalization:
+      - "High noise filter - separate signal from engagement tactics"
+      - "Reconstruct thread into continuous text"
+      - "Remove hashtags and engagement CTAs"
+      - "Identify core claims vs promotional filler"
+    typical_density: "3-6 (high noise, but concentrated insights possible)"
+    best_lenses: ["insight", "content"]
+    notes: "Best for contrarian insights and content repurposing angles"
+
+  book_chapter:
+    id: "book_chapter"
+    description: "Book excerpt, chapter, or comprehensive section"
+    detection_signals:
+      - "Chapter numbering or titling"
+      - "Long-form structured prose"
+      - "Citations or footnotes"
+      - "Detailed argumentation"
+      - "Examples and case studies"
+    normalization:
+      - "Preserve full structure"
+      - "Mark key passages and quotes"
+      - "Identify thesis per section"
+      - "Extract cited references"
+    typical_density: "7-10 (books are highest density sources)"
+    best_lenses: ["methodology", "framework", "insight", "content"]
+    notes: "Richest source type. All 4 lenses, premium quality threshold."
+
+  podcast_transcript:
+    id: "podcast_transcript"
+    description: "Full or partial podcast transcription"
+    detection_signals:
+      - "Host/Guest labels"
+      - "Long conversational exchanges"
+      - "Topic transitions may be informal"
+      - "Advertisements or sponsor reads"
+    normalization:
+      - "Remove ad reads and sponsor mentions"
+      - "Label speakers consistently"
+      - "Segment by topic change"
+      - "Remove conversational filler"
+      - "Mark key quotes"
+    typical_density: "4-7 (expert podcasts can be very dense)"
+    best_lenses: ["methodology", "insight", "content"]
+    notes: "Similar to transcript but longer format. Expert podcasts are gold mines."
+
+  conversation:
+    id: "conversation"
+    description: "Chat logs, message threads, informal exchanges"
+    detection_signals:
+      - "Short messages in rapid succession"
+      - "Informal language"
+      - "Emoji or reactions"
+      - "Multiple participants"
+    normalization:
+      - "Heavy noise filter"
+      - "Reconstruct coherent threads from fragmented messages"
+      - "Identify topic clusters"
+      - "Extract actionable content only"
+    typical_density: "1-4 (mostly noise, occasional gold)"
+    best_lenses: ["insight", "content"]
+    notes: "Low density but can contain highly original insights not found elsewhere"
+
+  academic:
+    id: "academic"
+    description: "Research papers, academic articles, whitepapers"
+    detection_signals:
+      - "Abstract section"
+      - "Methodology section"
+      - "Citations in academic format"
+      - "Formal academic language"
+      - "Data tables or figures referenced"
+    normalization:
+      - "Preserve full structure"
+      - "Extract abstract as summary"
+      - "Identify key findings and methodology"
+      - "Mark statistical claims with evidence level"
+    typical_density: "8-10 (extremely dense, methodical)"
+    best_lenses: ["methodology", "framework", "insight"]
+    notes: "Highest density. Methodologies are explicit. Content ideas less obvious."
+
+# ============================================
+# ROUTING DECISION LOGIC
+# ============================================
+routing_logic:
+  description: |
+    Pseudo-code for deciding which lenses to activate based on input classification.
+
+  algorithm: |
+    FUNCTION route_input(input, density, content_type):
+
+      # Step 1: Check density threshold
+      IF density < 3:
+        WARN user: "Low density input ({density}/10)"
+        ASK: "Proceed with limited extraction?"
+        IF user_declines: RETURN skip
+
+      # Step 2: Determine lens activation
+      IF density >= 7:
+        # High density: all 4 lenses
+        lenses = [METHODOLOGY, FRAMEWORK, INSIGHT, CONTENT]
+        quality_threshold = "premium"
+
+      ELIF density >= 5:
+        # Medium density: all 4 lenses, standard threshold
+        lenses = [METHODOLOGY, FRAMEWORK, INSIGHT, CONTENT]
+        quality_threshold = "standard"
+
+      ELIF density >= 3:
+        # Low density: selective lenses based on content type
+        lenses = SELECT_BEST_LENSES(content_type)
+        quality_threshold = "triage"
+
+      # Step 3: Content-type specific adjustments
+      IF content_type == "social_post" AND INSIGHT not in lenses:
+        ADD INSIGHT to lenses  # Social always gets insight check
+
+      IF content_type == "academic" AND METHODOLOGY not in lenses:
+        ADD METHODOLOGY to lenses  # Academic always gets methodology
+
+      # Step 4: Set parallel mode
+      IF len(lenses) >= 3:
+        parallel = TRUE  # Use Task tool
+      ELSE:
+        parallel = FALSE  # Sequential is fine for 1-2 lenses
+
+      RETURN {lenses, quality_threshold, parallel}
+
+    FUNCTION SELECT_BEST_LENSES(content_type):
+      MATCH content_type:
+        "transcript":     RETURN [METHODOLOGY, INSIGHT]
+        "article":        RETURN [FRAMEWORK, INSIGHT]
+        "video_notes":    RETURN [METHODOLOGY, CONTENT]
+        "social_post":    RETURN [INSIGHT, CONTENT]
+        "book_chapter":   RETURN [METHODOLOGY, FRAMEWORK, INSIGHT]
+        "podcast":        RETURN [METHODOLOGY, INSIGHT]
+        "conversation":   RETURN [INSIGHT]
+        "academic":       RETURN [METHODOLOGY, FRAMEWORK]
+        DEFAULT:          RETURN [INSIGHT, CONTENT]
+
+# ============================================
+# CONTENT RICHNESS SIGNALS
+# ============================================
+richness_signals:
+  description: "How to estimate density before full processing"
+
+  high_density_signals:
+    - "Expert author (known name in field)"
+    - "Structured with clear sections"
+    - "Contains specific numbers, data, or research"
+    - "Describes processes with steps"
+    - "Uses categorization or comparison language"
+    - "Contains original frameworks or mental models"
+    - "References other thinkers or works"
+
+  low_density_signals:
+    - "Promotional or marketing language"
+    - "Repetitive points without depth"
+    - "Heavy on opinion without evidence"
+    - "Mostly narrative without extractable process"
+    - "Short content without structure"
+    - "Derivative (restating common knowledge)"
+
+# ============================================
+# LANGUAGE DETECTION
+# ============================================
+language_handling:
+  supported: ["en", "pt-BR", "es"]
+  default: "en"
+  behavior:
+    same_language: "Extract in source language"
+    translation: "Not performed; extract in original language"
+    mixed_language: "Detect dominant language; extract in that language"

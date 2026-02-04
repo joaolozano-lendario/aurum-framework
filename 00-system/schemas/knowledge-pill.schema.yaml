@@ -1,0 +1,363 @@
+# ============================================
+# KNOWLEDGE PILL SCHEMA v1.1.0
+# ============================================
+# Schema validado para Knowledge Pills - capsulas atomicas injetaveis em agents
+# Criado: 2026-02-03 | Atualizado: PRD-008 (lifecycle integration)
+# Extends: base-export-schema.yaml
+
+schema:
+  name: "Knowledge Pill"
+  version: "1.1.0"
+  description: "Unidade atomica de conhecimento injetavel em agents AURUM"
+  extends: "base-export-schema.yaml"
+
+# ============================================
+# ESTRUTURA DA PILL
+# ============================================
+pill:
+  # ─── IDENTIFICAÇÃO (obrigatório) ───
+  id:
+    pattern: "PILL-{TYPE}-{DOMAIN}-YYYYMMDD-SEQ"
+    example: "PILL-TEC-copywriting-20260203-001"
+    required: true
+
+  type:
+    enum: ["technique", "framework", "heuristic", "pattern"]
+    descriptions:
+      technique: "How-to específico e acionável (50-100 linhas)"
+      framework: "Modelo mental completo (100-200 linhas)"
+      heuristic: "Regra de decisão rápida (20-50 linhas)"
+      pattern: "Padrão recorrente identificado (30-80 linhas)"
+    required: true
+
+  domain:
+    examples: ["copywriting", "marketing", "productivity", "sales", "leadership"]
+    required: true
+
+  version:
+    pattern: "semver"
+    default: "1.0.0"
+    required: true
+
+  # ─── CORE (obrigatório) ───
+  core:
+    name:
+      description: "Nome descritivo da pill"
+      required: true
+
+    one_liner:
+      description: "Uma frase que resume o conhecimento"
+      max_length: 140
+      required: true
+
+    source:
+      description: "Origem do conhecimento (pessoa, livro, método)"
+      required: true
+
+  # ─── INJECTION (obrigatório) ───
+  injection:
+    trigger:
+      description: "Condição para ativar a pill"
+      example: "Quando criar headlines ou títulos"
+      required: true
+
+    context_required:
+      description: "Lista de contextos necessários para aplicar"
+      type: "array"
+      example: ["produto", "audiência", "objetivo"]
+      required: true
+
+    activation_mode:
+      enum: ["auto", "manual", "suggest"]
+      default: "suggest"
+      description: |
+        auto: Ativa automaticamente quando trigger match
+        manual: Só ativa se usuário pedir explicitamente
+        suggest: Sugere ao usuário, aguarda confirmação
+      required: true
+
+    # ─── CAMPOS DE PODER (opcional) ───
+    depends_on:
+      description: "IDs de pills pré-requisito"
+      type: "array"
+      required: false
+
+    priority:
+      description: "Peso para resolução de conflitos (1-10)"
+      type: "integer"
+      min: 1
+      max: 10
+      default: 5
+      required: false
+
+    incompatible_with:
+      description: "Pills que não podem ser usadas junto"
+      type: "array"
+      required: false
+
+  # ─── CONTENT (obrigatório) ───
+  content:
+    essence:
+      description: "O conhecimento atômico em si"
+      type: "multiline string"
+      required: true
+
+    steps:
+      description: "Passos para aplicar (se aplicável)"
+      type: "array"
+      required: false
+
+    examples:
+      description: "Exemplos input/output"
+      type: "array"
+      min_items: 1
+      structure:
+        input: "Contexto ou problema"
+        output: "Resultado esperado"
+      required: true
+
+    anti_patterns:
+      description: "O que NÃO fazer"
+      type: "array"
+      min_items: 1
+      required: true
+
+    # ─── CAMPOS DE PODER (opcional mas recomendado) ───
+    output_transform:
+      description: "Como a pill muda o output (antes/depois)"
+      type: "multiline string"
+      required: false
+
+    validation_check:
+      description: "Critérios para verificar se aplicou corretamente"
+      type: "array or multiline string"
+      required: false
+
+  # ─── LIFECYCLE (PRD-008) ───
+  lifecycle:
+    state:
+      enum: ["draft", "active", "deprecated", "archived", "deleted"]
+      default: "draft"
+      required: true
+      description: "Estado no ciclo de vida - ver export-lifecycle.yaml"
+
+    created_at:
+      type: "ISO datetime"
+      required: true
+
+    updated_at:
+      type: "ISO datetime"
+      required: false
+
+    deprecated_at:
+      type: "ISO datetime"
+      required: false
+
+    deprecated_reason:
+      type: "string"
+      required: false
+
+  # ─── METADATA (obrigatório) ───
+  metadata:
+    confidence:
+      description: "Confiança no conhecimento (0.0-1.0)"
+      type: "float"
+      min: 0.0
+      max: 1.0
+      required: true
+
+    last_validated:
+      description: "Data da última validação"
+      type: "ISO date"
+      required: true
+
+    used_by_agents:
+      description: "Lista de agents que usam esta pill"
+      type: "array"
+      required: true
+
+    source_extraction:
+      description: "ID da extração que originou esta pill"
+      pattern: "EXT-YYYYMMDD-SEQ"
+      required: false
+
+    # ─── PROVENANCE (opcional mas recomendado para L07) ───
+    provenance:
+      original_source:
+        description: "Fonte primária (livro, autor, artigo)"
+        required: false
+      extraction_id:
+        description: "ID da extração AURUM"
+        required: false
+      mined_from:
+        description: "ID do mining batch"
+        required: false
+
+    # ─── USAGE STATS (auto-populated) ───
+    usage_stats:
+      times_injected:
+        type: "integer"
+        default: 0
+      success_rate:
+        type: "float"
+        default: null
+      last_used:
+        type: "ISO datetime"
+        default: null
+
+# ============================================
+# QUALITY GATE: SC_PILL_001
+# ============================================
+quality_gate:
+  name: "SC_PILL_001"
+  requirements:
+    - field: "core.one_liner"
+      rule: "max 140 characters"
+    - field: "content.examples"
+      rule: ">= 1 example"
+    - field: "content.anti_patterns"
+      rule: ">= 1 anti-pattern"
+    - field: "injection.trigger"
+      rule: "non-empty, actionable"
+    - field: "metadata.confidence"
+      rule: ">= 0.6 (threshold mínimo)"
+
+# ============================================
+# EXAMPLE: Pill Completa
+# ============================================
+example:
+  pill:
+    id: "PILL-TEC-copywriting-20260203-001"
+    type: "technique"
+    domain: "copywriting"
+    version: "1.0.0"
+
+    core:
+      name: "AIDA Headlines"
+      one_liner: "Estrutura Attention-Interest-Desire-Action para headlines que convertem"
+      source: "Gary Halbert (The Boron Letters) + Eugene Schwartz (Breakthrough Advertising)"
+
+    injection:
+      trigger: "Quando criar headlines, títulos, ou subject lines"
+      context_required: ["produto ou oferta", "audiência-alvo", "objetivo da copy"]
+      activation_mode: "suggest"
+      depends_on: []
+      priority: 8
+      incompatible_with: []
+
+    content:
+      essence: |
+        Headlines AIDA seguem progressão psicológica do leitor:
+
+        A (ATTENTION): Capturar atenção imediata
+        - Use números específicos (não redondos)
+        - Faça pergunta provocativa
+        - Declare algo contraintuitivo
+
+        I (INTEREST): Criar interesse genuíno
+        - Conecte com dor/desejo do leitor
+        - Prometa benefício tangível
+        - Use "você" ou linguagem pessoal
+
+        D (DESIRE): Despertar desejo
+        - Inclua prova social ou resultado
+        - Crie escassez ou urgência
+        - Mostre transformação possível
+
+        A (ACTION): Implicar ou explicitar ação
+        - O leitor deve saber o próximo passo
+        - Pode ser implícito (ler mais) ou explícito (clique aqui)
+
+      steps:
+        - "Identifique a maior dor ou desejo da audiência"
+        - "Escolha um gancho de ATENÇÃO (número, pergunta, contraintuitivo)"
+        - "Conecte com INTERESSE através de benefício específico"
+        - "Adicione elemento de DESEJO (prova ou escassez)"
+        - "Garanta que há caminho para AÇÃO"
+
+      examples:
+        - input: "Curso de copywriting online"
+          output: "7 Templates de Headline que Geraram R$2.3M em 2025 (Copie Grátis)"
+        - input: "Software de gestão de tempo"
+          output: "Por que 94% dos CEOs Abandonaram To-Do Lists (E o Método que Usam Agora)"
+        - input: "Consultoria de marketing"
+          output: "O Erro de R$500K que 3 em 4 Empresas Cometem no Google Ads (Checklist Gratuito)"
+
+      anti_patterns:
+        - "Headlines genéricas sem especificidade ('Melhore sua vida')"
+        - "Promessas impossíveis de cumprir ('Fique rico em 7 dias')"
+        - "Clickbait sem substância (título não entrega o prometido)"
+        - "Todos os elementos no título (muito longo, cansativo)"
+        - "Linguagem corporativa fria ('Soluções integradas de alto impacto')"
+
+      output_transform: |
+        ANTES (headline genérica):
+        "Aprenda Copywriting Online"
+
+        DEPOIS (com AIDA):
+        "7 Templates de Headline que Geraram R$2.3M (Copie Grátis)"
+
+        Transformação:
+        - Número específico (7, R$2.3M) → ATENÇÃO
+        - Benefício claro (templates prontos) → INTERESSE
+        - Prova social implícita (R$2.3M) → DESEJO
+        - CTA implícito (Copie Grátis) → AÇÃO
+
+      validation_check:
+        - "Tem elemento de ATENÇÃO? (número específico, pergunta, ou contraintuitivo)"
+        - "Tem INTERESSE? (benefício claro para o leitor)"
+        - "Tem DESEJO? (prova, escassez, ou transformação)"
+        - "Tem caminho para AÇÃO? (implícito ou explícito)"
+        - "É específico o suficiente? (evita generalidades)"
+
+    metadata:
+      confidence: 0.9
+      last_validated: "2026-02-03"
+      used_by_agents: ["content-alchemist", "copy-crafter"]
+      source_extraction: "EXT-20260203-001"
+      provenance:
+        original_source: "The Boron Letters - Gary Halbert; Breakthrough Advertising - Eugene Schwartz"
+        extraction_id: "EXT-20260203-001"
+        mined_from: "DM-20260203-001"
+      usage_stats:
+        times_injected: 0
+        success_rate: null
+        last_used: null
+
+# ============================================
+# STORAGE STRUCTURE
+# ============================================
+storage:
+  root: "30-pills/"
+  structure: |
+    30-pills/
+    ├── copywriting/
+    │   ├── PILL-TEC-aida-headlines-001.yaml
+    │   └── PILL-FWK-pas-formula-001.yaml
+    ├── marketing/
+    │   ├── PILL-PAT-funnel-stages-001.yaml
+    │   └── PILL-HEU-pareto-content-001.yaml
+    ├── productivity/
+    │   └── PILL-TEC-timeboxing-001.yaml
+    └── _registry.yaml              # Index de todas as pills
+
+# ============================================
+# INJECTION SYSTEM (Hybrid)
+# ============================================
+injection_system:
+  mode: "hybrid"
+  flow:
+    - step: "DETECT"
+      description: "Analisa contexto da tarefa, domínio, objetivo"
+    - step: "MATCH"
+      description: "Encontra pills com trigger compatível"
+    - step: "RANK"
+      description: "Ordena por priority e relevância"
+    - step: "SUGGEST"
+      description: "Apresenta pills sugeridas ao usuário"
+    - step: "CONFIRM"
+      description: "Usuário confirma ou ajusta seleção"
+    - step: "INJECT"
+      description: "Carrega pills no contexto do agent"
+    - step: "VALIDATE"
+      description: "Aplica validation_check, registra usage_stats"

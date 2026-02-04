@@ -1,0 +1,340 @@
+# ============================================
+# DEEP MINE MANIFEST v2.0
+# Batch: DM-20260204-001
+# Created: 2026-02-04
+# Mode: INTELLIGENT RADAR + FULL STACK FREE
+# ============================================
+
+manifest:
+  version: "2.0"
+  batch_id: "DM-20260204-001"
+  created_at: "2026-02-04T12:00:00Z"
+  created_by: "discovery-scout"
+  mode: "intelligent-radar"
+
+  description: |
+    Deep Mine com foco em AI repos lancados nos ultimos 30 dias.
+    Inclui radar inteligente para complementar com Reddit, HN, e web.
+    Stack 100% free configurado.
+
+# ============================================
+# TARGETS - GITHUB REPOS (10 repos, ALL DEEP)
+# ============================================
+targets:
+  github_repos:
+    # TIER 1: AGENTES AI RECENTES (ULTRA HIGH VALUE)
+    - id: "target-001"
+      type: "github_repo"
+      url: "google-gemini/gemini-cli"
+      name: "Gemini CLI"
+      density_potential: 9
+      priority: 1
+      harvest_depth: "deep"
+      metadata:
+        stars: 93484
+        created: "2025-04-17"
+        last_updated: "2026-02-04"
+        has_docs: true
+        category: "ai-agent-cli"
+      notes: "CLI do Google para Gemini - comparar arquitetura com Claude Code"
+
+    - id: "target-002"
+      type: "github_repo"
+      url: "simstudioai/sim"
+      name: "Sim Studio AI"
+      density_potential: 8
+      priority: 2
+      harvest_depth: "deep"
+      metadata:
+        stars: 26328
+        created: "2025-01-05"
+        last_updated: "2026-02-04"
+        has_docs: true
+        category: "ai-workflow-platform"
+      notes: "Plataforma open-source para AI agent workflows"
+
+    - id: "target-003"
+      type: "github_repo"
+      url: "snarktank/ralph"
+      name: "Ralph Loop"
+      density_potential: 9
+      priority: 1
+      harvest_depth: "deep"
+      metadata:
+        stars: 9307
+        created: "2026-01-07"
+        last_updated: "2026-02-02"
+        has_docs: true
+        category: "autonomous-agent"
+      notes: "NOVISSIMO - Ralph Loop autonomo que roda ate completar PRD"
+
+    - id: "target-004"
+      type: "github_repo"
+      url: "vercel-labs/agent-browser"
+      name: "Agent Browser (Vercel)"
+      density_potential: 8
+      priority: 2
+      harvest_depth: "deep"
+      metadata:
+        stars: 12457
+        created: "2026-01-11"
+        last_updated: "2026-02-03"
+        has_docs: true
+        category: "browser-automation"
+      notes: "NOVISSIMO - Browser automation CLI da Vercel para AI agents"
+
+    # TIER 2: CLAUDE CODE ECOSYSTEM
+    - id: "target-005"
+      type: "github_repo"
+      url: "affaan-m/everything-claude-code"
+      name: "Everything Claude Code"
+      density_potential: 9
+      priority: 1
+      harvest_depth: "deep"
+      metadata:
+        stars: 39141
+        created: "2026-01-18"
+        last_updated: "2026-02-03"
+        has_docs: true
+        category: "claude-code-configs"
+      notes: "NOVISSIMO - Collection completa de configs do hackathon winner"
+
+    - id: "target-006"
+      type: "github_repo"
+      url: "sickn33/antigravity-awesome-skills"
+      name: "Antigravity Awesome Skills"
+      density_potential: 8
+      priority: 2
+      harvest_depth: "deep"
+      metadata:
+        stars: 6920
+        created: "2026-01-14"
+        last_updated: "2026-02-03"
+        has_docs: true
+        category: "claude-code-skills"
+      notes: "NOVISSIMO - 600+ skills battle-tested para Claude Code"
+
+    # TIER 3: MCP ECOSYSTEM
+    - id: "target-007"
+      type: "github_repo"
+      url: "upstash/context7"
+      name: "Context7 MCP"
+      density_potential: 9
+      priority: 2
+      harvest_depth: "deep"
+      metadata:
+        stars: 44634
+        created: "2025-03-26"
+        last_updated: "2026-02-03"
+        has_docs: true
+        category: "mcp-server"
+      notes: "MCP server mais popular - documentacao contextual para LLMs"
+
+    - id: "target-008"
+      type: "github_repo"
+      url: "microsoft/playwright-mcp"
+      name: "Playwright MCP (Microsoft)"
+      density_potential: 8
+      priority: 3
+      harvest_depth: "deep"
+      metadata:
+        stars: 26645
+        created: "2025-03-21"
+        last_updated: "2026-02-04"
+        has_docs: true
+        category: "mcp-server"
+      notes: "MCP oficial Microsoft para browser automation"
+
+    # TIER 4: AI MEMORY & INFRASTRUCTURE
+    - id: "target-009"
+      type: "github_repo"
+      url: "memvid/memvid"
+      name: "Memvid"
+      density_potential: 8
+      priority: 2
+      harvest_depth: "deep"
+      metadata:
+        stars: 12909
+        created: "2025-05-27"
+        last_updated: "2026-02-03"
+        has_docs: true
+        category: "ai-memory"
+      notes: "Memory layer que substitui RAG - single-file memory"
+
+    - id: "target-010"
+      type: "github_repo"
+      url: "thedotmack/claude-mem"
+      name: "Claude Mem"
+      density_potential: 8
+      priority: 3
+      harvest_depth: "deep"
+      metadata:
+        stars: 20597
+        created: "2025-08-31"
+        last_updated: "2026-02-04"
+        has_docs: true
+        category: "claude-code-memory"
+      notes: "Plugin de memoria automatica para Claude Code sessions"
+
+# ============================================
+# TARGETS - TOPIC SEARCHES (RADAR INTELIGENTE)
+# ============================================
+  topic_searches:
+    - id: "topic-001"
+      type: "topic_search"
+      query: "Claude Code tips tricks 2026"
+      source: "reddit"
+      subreddits:
+        - "r/ClaudeAI"
+        - "r/LocalLLama"
+        - "r/MachineLearning"
+      max_posts: 20
+      harvest_depth: "standard"
+      priority: 1
+      notes: "Discussoes reais de devs sobre Claude Code"
+
+    - id: "topic-002"
+      type: "topic_search"
+      query: "AI agent frameworks comparison 2026"
+      source: "hackernews"
+      max_stories: 15
+      include_comments: true
+      harvest_depth: "standard"
+      priority: 2
+      notes: "Criticas tecnicas e comparacoes de experts"
+
+    - id: "topic-003"
+      type: "topic_search"
+      query: "MCP servers best practices"
+      source: "reddit"
+      subreddits:
+        - "r/ClaudeAI"
+        - "r/ChatGPTCoding"
+      max_posts: 15
+      harvest_depth: "standard"
+      priority: 2
+      notes: "Configuracoes e setups da comunidade"
+
+    - id: "topic-004"
+      type: "topic_search"
+      query: "autonomous coding agents 2026"
+      source: "hackernews"
+      max_stories: 10
+      include_comments: true
+      harvest_depth: "standard"
+      priority: 3
+      notes: "Tendencias e criticas sobre agentes autonomos"
+
+    - id: "topic-005"
+      type: "topic_search"
+      query: "Ralph Loop AI agent review"
+      source: "web"
+      tool: "tavily"
+      max_results: 10
+      harvest_depth: "standard"
+      priority: 2
+      notes: "Reviews e analises sobre Ralph Loop"
+
+# ============================================
+# SETTINGS
+# ============================================
+settings:
+  run_mode: "intelligent-radar"
+  parallel_harvests: 3
+  throttle_seconds: 30
+  skip_if_density_below: 4
+
+  github:
+    use_gh_cli: true
+    depth_default: "deep"
+    include_issues: true
+    include_discussions: true
+    max_issues: 10
+    max_discussions: 5
+
+  reddit:
+    mcp: "Hawstein/mcp-server-reddit"
+    sort_by: "hot"
+    include_comments: true
+    max_comments_per_post: 20
+
+  hackernews:
+    mcp: "paabloLC/mcp-hacker-news"
+    include_comments: true
+    min_score: 50
+
+  web:
+    primary_tool: "tavily"
+    fallback_tool: "native_websearch"
+    max_pages_per_search: 5
+
+# ============================================
+# MCP STACK (100% FREE)
+# ============================================
+mcp_stack:
+  required:
+    - name: "reddit-mcp"
+      repo: "Hawstein/mcp-server-reddit"
+      cost: "free"
+      api_key: false
+      install: "npx -y @anthropic-ai/mcp-install Hawstein/mcp-server-reddit"
+
+    - name: "hackernews-mcp"
+      repo: "paabloLC/mcp-hacker-news"
+      cost: "free"
+      api_key: false
+      install: "npx -y @anthropic-ai/mcp-install paabloLC/mcp-hacker-news"
+
+    - name: "playwright-mcp"
+      repo: "microsoft/playwright-mcp"
+      cost: "free"
+      api_key: false
+      install: "npx -y @anthropic-ai/mcp-install microsoft/playwright-mcp"
+
+  optional:
+    - name: "tavily-mcp"
+      repo: "tavily-ai/tavily-mcp"
+      cost: "free (1000 credits/month)"
+      api_key: true
+      api_key_url: "https://tavily.com"
+      install: "npx -y @anthropic-ai/mcp-install tavily-ai/tavily-mcp"
+      env_var: "TAVILY_API_KEY"
+
+# ============================================
+# ESTIMATES
+# ============================================
+estimates:
+  github_repos:
+    count: 10
+    avg_time_per_repo: "5 minutes (deep)"
+    total_time: "50-60 minutes"
+    expected_artifacts: "80-120"
+
+  topic_searches:
+    count: 5
+    avg_time_per_search: "3 minutes"
+    total_time: "15-20 minutes"
+    expected_artifacts: "30-50"
+
+  total:
+    time_estimate: "90-120 minutes"
+    expected_artifacts: "110-170"
+
+# ============================================
+# POST-MINING ACTIONS
+# ============================================
+post_mining:
+  auto_synthesize: true
+  cross_source_patterns: true
+  suggest_follow_up: true
+  update_state: true
+  generate_report: true
+
+# ============================================
+# VALIDATION
+# ============================================
+validation:
+  manifest_version: "2.0"
+  created_by: "discovery-scout"
+  validated: true
+  ready_for_mining: false  # Set to true after MCP setup

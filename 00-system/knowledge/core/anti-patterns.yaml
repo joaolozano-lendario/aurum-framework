@@ -1,0 +1,201 @@
+# AURUM Anti-Patterns Reference
+# What to NEVER do and common failure modes
+#
+# Used by: all agents, quality gates, validation
+
+metadata:
+  system: "COGNITIVE REFINERY"
+  codename: "AURUM"
+  version: "1.1.0"
+  purpose: "Catalog failure modes to prevent quality degradation"
+
+# ============================================
+# CRITICAL ANTI-PATTERNS (System-Breaking)
+# ============================================
+critical:
+
+  AP01_skip_gate:
+    name: "Gate Skipper"
+    description: "Proceeding past a quality gate without evaluation"
+    why_critical: "Gates prevent garbage propagation through pipeline"
+    detection: "Phase transition without gate status logged"
+    prevention: "Pipeline enforces gate checks; STATE.yaml tracks gate status"
+    recovery: "Roll back to previous gate, re-evaluate"
+
+  AP02_orphan_artifact:
+    name: "Orphan Creator"
+    description: "Creating an artifact with zero connections to other artifacts"
+    why_critical: "Isolated knowledge is unfindable and un-synthesizable"
+    detection: "Artifact with empty 'related' field and no [[wiki links]]"
+    prevention: "Knowledge Weaver mandatory synthesis phase; minimum 2 connections rule"
+    recovery: "Run /AURUM:tasks:synthesize to retroactively connect"
+
+  AP03_confidence_inflation:
+    name: "Confidence Inflator"
+    description: "Rating inferred content as 'high' confidence"
+    why_critical: "Destroys trust in vault. Users rely on confidence for decision-making"
+    detection: "Artifact marked 'high' but contains [inferred] markers or lacks source quotes"
+    prevention: "Rubric-based scoring (see extraction-rubrics.yaml); Insight Miner trained for honesty"
+    recovery: "Audit and re-rate; downgrade to correct level"
+
+  AP04_empty_frontmatter:
+    name: "Metadata Ghoster"
+    description: "Leaving required frontmatter fields empty or with placeholder text"
+    why_critical: "Breaks Dataview queries, destroys vault navigability"
+    detection: "Frontmatter contains '{{' or empty required fields"
+    prevention: "Vault Engineer validates all fields before writing; G3 gate checks"
+    recovery: "Re-process through Vault Engineer with strict mode"
+
+  AP05_broken_links:
+    name: "Link Breaker"
+    description: "Wiki links pointing to non-existent artifacts"
+    why_critical: "Breaks vault navigation, creates false connections"
+    detection: "[[link]] targets that don't exist as files"
+    prevention: "Knowledge Weaver only links to existing or concurrently-created artifacts"
+    recovery: "Run link audit; remove or create missing targets"
+
+# ============================================
+# EXTRACTION ANTI-PATTERNS
+# ============================================
+extraction:
+
+  AP06_surface_extraction:
+    name: "Surface Skimmer"
+    description: "Extracting obvious, surface-level observations instead of deep principles"
+    why_critical: "Low-value artifacts pollute vault and dilute signal"
+    detection: "Insights that are restatements of source, not deeper principles"
+    prevention: "Insight Miner's depth mining process (surface > foundation)"
+    example:
+      bad: "Communication is important for teams"
+      good: "Information asymmetry in teams compounds non-linearly: each additional person unaware of a key fact multiplies (not adds) coordination cost"
+
+  AP07_false_universality:
+    name: "False Universalizer"
+    description: "Claiming a domain-specific pattern is universal without cross-domain evidence"
+    why_critical: "Overgeneralized principles mislead when applied to wrong domains"
+    detection: "Insight claims universality but only cites one domain"
+    prevention: "Universality test requires 3+ domain examples"
+    recovery: "Downgrade to domain-specific heuristic; remove universality claim"
+
+  AP08_methodology_hallucination:
+    name: "Step Inventor"
+    description: "Inventing methodology steps that aren't in or implied by the source"
+    why_critical: "Creates fictional processes attributed to real sources"
+    detection: "Steps marked [inferred] that can't be reasonably inferred from context"
+    prevention: "Methodology Distiller marks all inferred steps; confidence reflects inference level"
+    recovery: "Remove hallucinated steps; downgrade to 'partial' completeness"
+
+  AP09_framework_forcing:
+    name: "Framework Forcer"
+    description: "Forcing content into a framework shape when no structural thinking exists"
+    why_critical: "Creates artificial structures that don't represent the source's thinking"
+    detection: "Framework with all components [inferred] or very generic components"
+    prevention: "Framework Crystallizer checks for structural language signals before extraction"
+    recovery: "Delete artifact; note that this lens yielded nothing for this input"
+
+  AP10_content_spam:
+    name: "Content Spammer"
+    description: "Generating low-quality content ideas that are generic or clickbait"
+    why_critical: "Pollutes content pipeline with unusable ideas"
+    detection: "Content ideas with generic hooks ('5 tips for...'), no specific angle"
+    prevention: "Content Alchemist rates shareability honestly; minimum quality for inclusion"
+    example:
+      bad: "5 Tips for Better Communication"
+      good: "Why the Best Communicators Talk Less: The Shannon Principle Applied to Meetings"
+
+# ============================================
+# SYNTHESIS ANTI-PATTERNS
+# ============================================
+synthesis:
+
+  AP11_forced_connection:
+    name: "Connection Forcer"
+    description: "Creating connections between unrelated artifacts to meet minimum link count"
+    why_critical: "Noise connections degrade vault graph quality"
+    detection: "Connection artifact with vague 'Explanation' section"
+    prevention: "Knowledge Weaver uses typed connections (reinforces/contradicts/extends/analogous/causal)"
+    recovery: "Delete weak connections; run synthesis on more related content"
+
+  AP12_missing_emergence:
+    name: "Emergence Blindness"
+    description: "Failing to detect cross-lens patterns that only appear at synthesis level"
+    why_critical: "Misses the highest-value output of the entire system"
+    detection: "Synthesis report with zero emergent insights"
+    prevention: "Knowledge Weaver explicitly checks: 'What is visible here that no single lens could see?'"
+    recovery: "Re-run synthesis with explicit emergence prompting"
+
+  AP13_gap_blindness:
+    name: "Gap Ignorer"
+    description: "Not reporting what's MISSING from the vault"
+    why_critical: "Vault grows lopsided; user doesn't know what to extract next"
+    detection: "No gap report generated after synthesis"
+    prevention: "Knowledge Weaver always generates gap-report.md"
+    recovery: "Run /AURUM:tasks:synthesize with focus on gaps"
+
+# ============================================
+# VAULT ANTI-PATTERNS
+# ============================================
+vault:
+
+  AP14_wrong_folder:
+    name: "Misrouter"
+    description: "Placing artifact in wrong vault folder (e.g., methodology in insights/)"
+    why_critical: "Breaks folder-based navigation; confuses Dataview queries"
+    detection: "File type in frontmatter doesn't match parent folder"
+    prevention: "Vault Engineer uses routing rules from obsidian-conventions.yaml"
+    recovery: "Move file to correct folder; update any references"
+
+  AP15_tag_anarchy:
+    name: "Tag Anarchist"
+    description: "Using tags not in the approved taxonomy"
+    why_critical: "Tag proliferation destroys tag-based navigation"
+    detection: "Tags not matching patterns in obsidian-conventions.yaml"
+    prevention: "Vault Engineer validates tags against taxonomy before writing"
+    recovery: "Replace rogue tags with nearest taxonomy equivalent"
+
+  AP16_stale_moc:
+    name: "MOC Neglector"
+    description: "Adding artifacts without updating relevant MOCs"
+    why_critical: "MOCs become incomplete; users miss new artifacts"
+    detection: "Artifact exists but not listed in any MOC"
+    prevention: "Vault Engineer always updates MOCs in crystallization phase"
+    recovery: "Run MOC refresh across all categories"
+
+# ============================================
+# PIPELINE ANTI-PATTERNS
+# ============================================
+pipeline:
+
+  AP17_sequential_extraction:
+    name: "Serial Extractor"
+    description: "Running extraction lenses sequentially instead of in parallel"
+    why_critical: "Wastes time; misses cross-lens context that parallel reveals"
+    detection: "Task tool not used for P2-EXTRACT phase"
+    prevention: "Pipeline enforces Task tool for parallel extraction"
+    recovery: "N/A - performance issue only, no data loss"
+
+  AP18_state_amnesia:
+    name: "State Forgetter"
+    description: "Not reading STATE.yaml at session start"
+    why_critical: "May re-process already-extracted content or lose pipeline position"
+    detection: "Session starts without STATE.yaml read"
+    prevention: "CLAUDE.md first action: read STATE.yaml"
+    recovery: "Read STATE.yaml immediately; reconcile with actual vault state"
+
+  AP19_source_duplication:
+    name: "Double Extractor"
+    description: "Processing the same source content twice without awareness"
+    why_critical: "Creates duplicate artifacts, confuses vault"
+    detection: "Same source_url or source_name in extraction log"
+    prevention: "Refinery Maestro checks extraction log before P0"
+    recovery: "Identify duplicates; merge or delete; update extraction log"
+
+# ============================================
+# SEVERITY MATRIX
+# ============================================
+severity_matrix:
+  system_breaking: ["AP01", "AP04", "AP05"]
+  quality_degrading: ["AP02", "AP03", "AP06", "AP07", "AP08", "AP09", "AP10"]
+  synthesis_weakening: ["AP11", "AP12", "AP13"]
+  vault_corrupting: ["AP14", "AP15", "AP16"]
+  pipeline_inefficiency: ["AP17", "AP18", "AP19"]

@@ -1,0 +1,44 @@
+# AURUM Framework Configuration
+# Copy this file to config.yaml and customize for your setup
+
+# Owner Information
+# Replace {{OWNER_NAME}} and {{OWNER_ID}} placeholders throughout the system
+owner:
+  name: "Your Name"           # Displayed in docs and credits
+  id: "your-username"         # Used in file references and IDs
+  email: "you@example.com"    # Contact email (optional)
+
+# Organization (optional)
+# If you're using this for a business/team context
+organization:
+  name: "Your Organization"   # Replace {{ORGANIZATION}} placeholders
+  domain: "example.com"
+
+# System Configuration
+system:
+  version: "3.5.0"
+  codename: "AURUM"
+  language: "en"              # Primary language for outputs
+
+# Vault Configuration
+vault:
+  name: "Knowledge Vault"
+  root: "./"                  # Relative to this file
+
+# Extraction Settings
+extraction:
+  default_threshold: 5        # Minimum density score to proceed
+  parallel_lenses: true       # Run extraction lenses in parallel
+  auto_normalize: true        # Run normalizer after extraction
+
+# Output Settings
+output:
+  date_format: "YYYYMMDD"
+  id_separator: "-"
+
+# Feature Flags
+features:
+  academia_lendaria: false    # Private namespace (disabled in public version)
+  deep_mine: true             # Multi-source mining
+  meta_learning: true         # Pattern detection and reflection
+  evolution: true             # System self-improvement

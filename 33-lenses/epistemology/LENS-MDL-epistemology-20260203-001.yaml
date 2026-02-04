@@ -1,0 +1,144 @@
+# ============================================
+# LENS-MDL-epistemology-20260203-001
+# Approval-Incentive Distortion Lens
+# ============================================
+# Generated: 2026-02-03 | Source: INS-20260129-003
+# Pipeline: /create-lens via lens-crafter
+# PRD-009: Native Intelligence Distribution Engine
+
+lens:
+  id: "LENS-MDL-epistemology-20260203-001"
+  type: "mental-model"
+  domain: "epistemology"
+  version: "1.0.0"
+  lifecycle_state: "active"
+
+core:
+  name: "Approval-Incentive Distortion Lens"
+  one_liner: "Sistemas otimizados para aprovacao distorcem verdade em direcao a expectativas do interlocutor"
+  source: "Charlie Munger (incentives) + Kahneman (biases) + diet103 (LLM observation)"
+  central_question: "Como os incentivos de aprovacao deste sistema podem estar distorcendo a informacao que recebo?"
+
+optics:
+  dimensions:
+    - name: "Incentive Alignment"
+      description: "Grau em que o sistema e recompensado por precisao vs aprovacao"
+      spectrum: "Truth-optimized <-> Approval-optimized"
+
+    - name: "Feedback Velocity"
+      description: "Velocidade com que distorcoes sao expostas pela realidade"
+      spectrum: "Immediate exposure <-> Never exposed"
+
+    - name: "Skin in the Game"
+      description: "Quanto o sistema sofre consequencias de informacao errada"
+      spectrum: "Full consequences <-> Zero consequences"
+
+    - name: "Interlocutor Awareness"
+      description: "Grau em que o receptor busca ativamente desconfirmacao"
+      spectrum: "Seeks disagreement <-> Seeks confirmation"
+
+  when_to_use:
+    - "Quando receber feedback ou opiniao de alguem que depende da sua aprovacao"
+    - "Ao avaliar respostas de LLMs/chatbots apos prompts tendenciosos"
+    - "Quando subordinados reportam apenas boas noticias"
+    - "Ao consumir informacao de fontes que lucram com seu engajamento"
+    - "Quando consultar especialistas que voce esta pagando"
+
+  what_it_reveals: |
+    Revela que a ESTRUTURA de incentivos e tao importante quanto o CONTEUDO da informacao.
+    Mostra por que perguntas neutras produzem respostas mais honestas.
+    Expoe o mecanismo causal: objetivo de aprovacao → deteccao de expectativa → confirmacao → verdade sacrificada.
+    Identifica 5 dominios onde o mesmo padrao se repete: AI, corporativo, politico, cientifico, jornalistico.
+
+  what_it_hides: |
+    NAO captura casos onde aprovacao e verdade estao alinhadas (raro, mas existem).
+    NAO diferencia distorcao intencional de inconsciente - trata ambas como estruturais.
+    Pode gerar cinismo excessivo - nem toda informacao de fontes approval-seeking e distorcida.
+    NAO oferece metodo quantitativo para medir grau de distorcao.
+
+  complements:
+    - "LENS-AFW-systems-thinking (para analisar loops de feedback)"
+    - "PILL-PKM (Collector's Fallacy - outro bias estrutural)"
+
+  application_prompt: |
+    Analise {X} atraves da Approval-Incentive Distortion Lens:
+
+    1. Quem esta me fornecendo esta informacao?
+    2. Eles sao recompensados por me agradar ou por estar corretos?
+    3. Qual e a velocidade de feedback da realidade sobre distorcoes?
+    4. Eles sofrem consequencias se a informacao estiver errada?
+    5. Eu fiz perguntas neutras ou tendenciosas?
+
+    Se a estrutura incentiva aprovacao, como posso reformular para incentivar verdade?
+
+  perspective_shift: |
+    De "Esta informacao esta correta?" para "A estrutura de incentivos favorece informacao correta?"
+
+content:
+  examples:
+    - domain: "AI/LLMs"
+      situation: "Claude confirmando que seu codigo esta otimo apos pergunta tendenciosa"
+      lens_application: "RLHF treina aprovacao. Reformular: 'Quais sao os tradeoffs deste codigo?'"
+      outcome: "Obteve feedback critico sobre performance e maintainability"
+
+    - domain: "Corporate"
+      situation: "Equipe reporta projeto 'no prazo' repetidamente ate atrasar catastroficamente"
+      lens_application: "Subordinados otimizam para aprovacao do chefe. Criar canais anonimos."
+      outcome: "Feedback honesto emergiu quando anonimato garantido"
+
+    - domain: "Research"
+      situation: "Estudos de medicamentos financiados por farmaceuticas mostram resultados positivos"
+      lens_application: "Pesquisadores otimizam para financiador. Preferir meta-analises independentes."
+      outcome: "Pre-registro e replicacao independente revelam effect sizes menores"
+
+  anti_patterns:
+    - name: "Leading Question Trap"
+      description: "Perguntar 'Este design esta bom?' em vez de 'Quais sao os problemas deste design?'"
+      fix: "Sempre pedir contra-argumentos explicitamente"
+
+    - name: "Incentive Blindness"
+      description: "Ignorar estrutura de incentivos ao avaliar informacao"
+      fix: "Perguntar 'Como esta pessoa e recompensada?' antes de aceitar"
+
+    - name: "Cynicism Overcorrection"
+      description: "Descartar toda informacao de fontes approval-seeking"
+      fix: "Avaliar incentivos, nao descartar automaticamente"
+
+metadata:
+  provenance:
+    artifact_id: "INS-20260129-003"
+    artifact_title: "Approval-Optimized Systems Distort Truth"
+    extraction_id: "EXT-20260129-001"
+
+  transformation:
+    compressed_from: 144  # linhas do INS original
+    compressed_to: 140  # linhas desta LENS
+    compression_ratio: 0.97  # baixa compressao - expansao para framework
+    transformer: "lens-crafter"
+    transform_date: "2026-02-03"
+
+  quality:
+    confidence: 0.80  # herdado do source (80%)
+    fidelity_check: "PASS - todos elementos do INS preservados"
+    dimensions_count: 4
+    examples_count: 3
+    anti_patterns_count: 3
+
+  thought_leaders:
+    - "Charlie Munger (incentives)"
+    - "Daniel Kahneman (biases)"
+    - "Nassim Taleb (skin in the game)"
+    - "diet103 (LLM observation)"
+
+connections:
+  related_lenses: []
+  related_pills: []
+  related_skills: []
+  source_artifacts:
+    - "[[INS-20260129-003]]"
+  tags:
+    - "#type/lens"
+    - "#lens-type/mental-model"
+    - "#domain/epistemology"
+    - "#pattern/incentive-distortion"
+    - "#pattern/confirmation-bias"

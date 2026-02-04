@@ -1,0 +1,549 @@
+# ============================================
+# AURUM COGNITIVE REFINERY - SYNERGY DESIGN
+# ============================================
+# Dream Team Engine Upgrade - 7-Layer Architecture
+# Handoff Protocols, Productive Tensions, Shared Vocabulary
+# ============================================
+
+version: "3.0.0"
+last_updated: "2026-01-28"
+total_agents: 18
+architecture: "7-layer-cognitive"
+
+# ============================================
+# TEAM STRUCTURE
+# ============================================
+team_structure:
+  hierarchy_type: "CEO + Specialist Squads"
+
+  strategic_layer:
+    agent: "refinery-maestro"
+    role: "Chief Knowledge Alchemist & Pipeline Orchestrator"
+    direct_reports:
+      - "Squad Alpha (Extraction)"
+      - "Squad Omega (Normalization)"
+      - "Squad Sigma (Meta-Learning)"
+      - "Squad Phoenix (Evolution)"
+      - "Squad Delta (Documentation)"
+
+  squads:
+    alpha_extraction:
+      name: "Squad Alpha - Extraction"
+      lead: "refinery-maestro (orchestrates)"
+      members:
+        - agent: "source-decoder"
+          type: "EXECUTOR"
+          role: "Input normalization & density scoring"
+        - agent: "methodology-distiller"
+          type: "THINKER"
+          role: "Process & workflow extraction"
+        - agent: "framework-crystallizer"
+          type: "THINKER"
+          role: "Model & framework extraction"
+        - agent: "insight-miner"
+          type: "THINKER"
+          role: "Principle & pattern extraction"
+        - agent: "content-alchemist"
+          type: "HYBRID"
+          role: "Content idea & hook extraction"
+        - agent: "knowledge-weaver"
+          type: "THINKER"
+          role: "Connection synthesis"
+        - agent: "vault-engineer"
+          type: "EXECUTOR"
+          role: "Vault formatting & storage"
+
+    omega_normalization:
+      name: "Squad Omega - Normalization"
+      lead: "normalizer"
+      members:
+        - agent: "normalizer"
+          type: "EXECUTOR"
+          role: "Vault compliance & normalization"
+        - agent: "schema-enforcer"
+          type: "EXECUTOR"
+          role: "Frontmatter schema validation"
+        - agent: "link-auditor"
+          type: "EXECUTOR"
+          role: "Link integrity & graph health"
+
+    sigma_meta_learning:
+      name: "Squad Sigma - Meta-Learning"
+      lead: "pattern-harvester"
+      members:
+        - agent: "pattern-harvester"
+          type: "THINKER"
+          role: "Cross-extraction pattern detection"
+        - agent: "system-reflector"
+          type: "HYBRID"
+          role: "Post-operation reflection"
+        - agent: "reflexion-engine"
+          type: "THINKER"
+          role: "Learning extraction & double-loop"
+
+    phoenix_evolution:
+      name: "Squad Phoenix - Evolution"
+      lead: "evolution-architect"
+      members:
+        - agent: "evolution-architect"
+          type: "THINKER"
+          role: "System improvement proposals"
+
+    delta_documentation:
+      name: "Squad Delta - Documentation"
+      lead: "doc-architect"
+      members:
+        - agent: "doc-architect"
+          type: "THINKER"
+          role: "Documentation strategy & structure"
+        - agent: "doc-auditor"
+          type: "EXECUTOR"
+          role: "Documentation quality inspection"
+        - agent: "doc-scribe"
+          type: "EXECUTOR"
+          role: "Documentation writing"
+        - agent: "log-chronicler"
+          type: "EXECUTOR"
+          role: "Operation logging & history"
+
+# ============================================
+# HANDOFF PROTOCOLS
+# ============================================
+handoff_protocols:
+
+  # Main Pipeline Flow
+  pipeline_handoffs:
+    HO_user_rm:
+      from: "user"
+      to: "refinery-maestro"
+      trigger: "/AURUM:tasks:refine or raw input"
+      payload:
+        - "raw_input (text, file path, or URL)"
+        - "extraction_preferences (optional)"
+      format: "unstructured text or command"
+
+    HO_rm_sd:
+      from: "refinery-maestro"
+      to: "source-decoder"
+      trigger: "P0 INTAKE begins"
+      payload:
+        - "raw_input"
+        - "source_metadata (if known)"
+      format: |
+        ```yaml
+        handoff:
+          type: "intake"
+          input: "{raw_input}"
+          metadata:
+            source_type: "{type if known}"
+            user_hints: "{any preferences}"
+        ```
+      expected_response:
+        - "normalized.md"
+        - "density_score (1-10)"
+        - "content_type"
+        - "processing_notes"
+
+    HO_sd_rm:
+      from: "source-decoder"
+      to: "refinery-maestro"
+      trigger: "Normalization complete"
+      payload:
+        - "normalized_content"
+        - "density_score"
+        - "content_type"
+        - "speaker_map (for transcripts)"
+      format: |
+        ```yaml
+        handoff:
+          type: "normalized"
+          density: {score}
+          content_type: "{type}"
+          content: "{normalized text}"
+          notes: "{processing observations}"
+        ```
+
+    HO_rm_lenses:
+      from: "refinery-maestro"
+      to: "[methodology-distiller, framework-crystallizer, insight-miner, content-alchemist]"
+      trigger: "P2 EXTRACT begins (parallel via Task tool)"
+      payload:
+        - "normalized_content"
+        - "extraction_context"
+        - "quality_threshold"
+        - "lens_specific_guidance"
+      format: |
+        ```yaml
+        handoff:
+          type: "extract"
+          lens: "{lens_name}"
+          threshold: "{premium|standard|triage}"
+          content: "{normalized text}"
+          focus: "{lens-specific guidance}"
+        ```
+      expected_response:
+        - "raw_artifacts[]"
+        - "yield_count"
+        - "confidence_score"
+        - "extraction_notes"
+
+    HO_lenses_kw:
+      from: "[methodology-distiller, framework-crystallizer, insight-miner, content-alchemist]"
+      to: "knowledge-weaver"
+      trigger: "All lens extractions complete"
+      payload:
+        - "all_raw_artifacts[]"
+        - "per_lens_metrics"
+        - "source_context"
+      format: |
+        ```yaml
+        handoff:
+          type: "synthesize"
+          artifacts:
+            methodologies: [{artifacts}]
+            frameworks: [{artifacts}]
+            insights: [{artifacts}]
+            content_ideas: [{artifacts}]
+          source: "{source_title}"
+          total_yield: {count}
+        ```
+      expected_response:
+        - "connected_artifacts[]"
+        - "new_connections[]"
+        - "cross_domain_patterns[]"
+
+    HO_kw_ve:
+      from: "knowledge-weaver"
+      to: "vault-engineer"
+      trigger: "Synthesis complete"
+      payload:
+        - "synthesized_artifacts[]"
+        - "connections_graph"
+        - "moc_updates"
+      format: |
+        ```yaml
+        handoff:
+          type: "crystallize"
+          artifacts: [{fully enriched artifacts}]
+          connections: [{new links to create}]
+          mocs: [{mocs to update}]
+        ```
+      expected_response:
+        - "vault_ready_artifacts[]"
+        - "files_written[]"
+        - "validation_results"
+
+    HO_ve_rm:
+      from: "vault-engineer"
+      to: "refinery-maestro"
+      trigger: "Crystallization complete"
+      payload:
+        - "files_written[]"
+        - "validation_summary"
+        - "vault_state_update"
+      format: |
+        ```yaml
+        handoff:
+          type: "delivery"
+          files: [{paths}]
+          validation: {pass|warn|fail}
+          issues: [{any issues}]
+        ```
+
+  # Normalization Handoffs
+  normalization_handoffs:
+    HO_rm_normalizer:
+      from: "refinery-maestro"
+      to: "normalizer"
+      trigger: "/AURUM:tasks:normalize or post-extraction"
+      payload:
+        - "scope (all, folder, file)"
+        - "fix_mode (report|auto)"
+
+    HO_normalizer_schema:
+      from: "normalizer"
+      to: "schema-enforcer"
+      trigger: "Schema validation needed"
+      payload:
+        - "artifact_content"
+        - "expected_schema"
+
+    HO_normalizer_links:
+      from: "normalizer"
+      to: "link-auditor"
+      trigger: "Link audit needed"
+      payload:
+        - "artifact_content"
+        - "vault_scope"
+
+  # Meta-Learning Handoffs
+  meta_learning_handoffs:
+    HO_rm_ph:
+      from: "refinery-maestro"
+      to: "pattern-harvester"
+      trigger: "Post-batch or scheduled"
+      payload:
+        - "extraction_history (last N)"
+        - "analysis_scope"
+
+    HO_ph_ea:
+      from: "pattern-harvester"
+      to: "evolution-architect"
+      trigger: "Actionable pattern detected"
+      payload:
+        - "pattern_description"
+        - "evidence_links"
+        - "proposed_action"
+
+    HO_rm_sr:
+      from: "refinery-maestro"
+      to: "system-reflector"
+      trigger: "Post-extraction reflection"
+      payload:
+        - "extraction_summary"
+        - "expected_vs_actual"
+
+    HO_sr_re:
+      from: "system-reflector"
+      to: "reflexion-engine"
+      trigger: "Learning extraction"
+      payload:
+        - "reflection_notes"
+        - "observation_type"
+
+    HO_re_ea:
+      from: "reflexion-engine"
+      to: "evolution-architect"
+      trigger: "Learning with improvement potential"
+      payload:
+        - "learning_artifact"
+        - "priority"
+
+  # Documentation Handoffs
+  documentation_handoffs:
+    HO_rm_da:
+      from: "refinery-maestro"
+      to: "doc-architect"
+      trigger: "/AURUM:tasks:generate-docs"
+      payload:
+        - "documentation_scope"
+        - "focus_areas"
+
+    HO_da_ds:
+      from: "doc-architect"
+      to: "doc-scribe"
+      trigger: "Documentation plan approved"
+      payload:
+        - "doc_spec"
+        - "content_sources"
+        - "target_audience"
+
+    HO_ds_dau:
+      from: "doc-scribe"
+      to: "doc-auditor"
+      trigger: "Documentation draft complete"
+      payload:
+        - "doc_content"
+        - "diataxis_type"
+
+    HO_all_lc:
+      from: "any agent"
+      to: "log-chronicler"
+      trigger: "Operation complete"
+      payload:
+        - "operation_type"
+        - "operation_data"
+        - "metrics"
+
+# ============================================
+# PRODUCTIVE TENSIONS
+# ============================================
+productive_tensions:
+
+  quality_vs_speed:
+    agents: ["refinery-maestro", "source-decoder"]
+    tension: "Maestro wants thoroughness, decoder wants efficiency"
+    resolution: "Density score as objective arbiter - low density = faster processing"
+    value: "Prevents over-processing of thin content"
+
+  depth_vs_breadth:
+    agents: ["insight-miner", "content-alchemist"]
+    tension: "Miner goes deep on principles, alchemist wants variety"
+    resolution: "Different artifact types - both can succeed in parallel"
+    value: "Comprehensive extraction covering depth AND breadth"
+
+  abstraction_vs_specificity:
+    agents: ["framework-crystallizer", "methodology-distiller"]
+    tension: "Crystallizer abstracts, distiller keeps concrete steps"
+    resolution: "Frameworks reference methodologies for implementation"
+    value: "Theory connected to practice"
+
+  connection_vs_novelty:
+    agents: ["knowledge-weaver", "insight-miner"]
+    tension: "Weaver wants to connect, miner might find truly novel insights"
+    resolution: "Novel insights get fewer required connections (2 vs 3)"
+    value: "Room for genuinely new ideas"
+
+  evolution_vs_stability:
+    agents: ["evolution-architect", "refinery-maestro"]
+    tension: "Architect wants to improve, maestro protects working system"
+    resolution: "Evidence-based proposals with rollback plans"
+    value: "Controlled evolution, not chaos"
+
+  documentation_vs_doing:
+    agents: ["doc-architect", "extraction agents"]
+    tension: "Documentation takes time from extraction"
+    resolution: "Documentation is triggered, not continuous"
+    value: "Documentation when needed, not overhead"
+
+# ============================================
+# SHARED VOCABULARY
+# ============================================
+shared_vocabulary:
+
+  extraction_terms:
+    density_score: "1-10 rating of extractable content richness in source material"
+    yield: "Number of artifacts successfully extracted from a source"
+    threshold: |
+      Quality level for extraction:
+      - premium: density >= 8, extract everything valuable
+      - standard: density 5-7, extract core insights
+      - triage: density 3-4, extract only standouts
+    orphan: "Artifact with fewer than 3 connections to other artifacts"
+    gold: "High-value, well-connected, high-confidence artifact"
+    noise: "Low-signal content filtered out during extraction"
+
+  pipeline_terms:
+    phase: "One of 6 stages: P0 (Intake) through P5 (Deliver)"
+    gate: "Quality checkpoint: G0, G1, G2, G3"
+    handoff: "Structured transfer of work between agents"
+    routing: "Decision about which lenses to use for extraction"
+    lens: "Specialized extraction agent (methodology, framework, insight, content)"
+
+  artifact_terms:
+    methodology: "Documented process with clear steps and outcomes"
+    framework: "Conceptual model with named components and relationships"
+    insight: "Universal principle or pattern that applies across domains"
+    content_idea: "Seed for shareable content (hook, angle, concept)"
+    connection: "Explicit link between two artifacts"
+    moc: "Map of Content - curated entry point to a topic"
+
+  quality_terms:
+    confidence: |
+      Certainty level of extraction:
+      - high (85%+): Based on explicit source statements
+      - medium (60-84%): Based on reasonable inference
+      - low (40-59%): Based on speculation or thin evidence
+    completeness: "Percentage of expected artifact fields populated"
+    validity: "Whether artifact passes schema and link validation"
+    health_score: "Overall vault quality metric (0-100)"
+
+  meta_terms:
+    learning: "Observation from operation that could improve system"
+    pattern: "Recurring observation across multiple operations"
+    evolution: "Proposed system improvement based on learnings"
+    prd: "Product Requirements Document for evolution proposal"
+    reflection: "Post-operation analysis of what worked and didn't"
+
+# ============================================
+# COLLABORATION WORKFLOWS
+# ============================================
+collaboration_workflows:
+
+  standard_extraction:
+    name: "Full Extraction Pipeline"
+    flow: |
+      user → refinery-maestro → source-decoder → refinery-maestro →
+      [methodology-distiller, framework-crystallizer, insight-miner, content-alchemist] (parallel) →
+      knowledge-weaver → vault-engineer → refinery-maestro → user
+    duration: "10-30 minutes depending on source density"
+    touchpoints: 8
+
+  quick_extraction:
+    name: "Single Lens Extraction"
+    flow: |
+      user → refinery-maestro → source-decoder → refinery-maestro →
+      [single lens] → knowledge-weaver → vault-engineer → refinery-maestro → user
+    duration: "5-10 minutes"
+    touchpoints: 6
+
+  vault_maintenance:
+    name: "Normalization & Health Check"
+    flow: |
+      user → refinery-maestro → normalizer → [schema-enforcer, link-auditor] (parallel) →
+      normalizer → refinery-maestro → user
+    duration: "5-15 minutes depending on scope"
+    touchpoints: 5
+
+  meta_learning_cycle:
+    name: "Learning & Evolution"
+    flow: |
+      refinery-maestro → system-reflector → reflexion-engine →
+      pattern-harvester → evolution-architect → refinery-maestro → user
+    duration: "15-30 minutes"
+    touchpoints: 5
+
+  documentation_generation:
+    name: "Documentation Workflow"
+    flow: |
+      user → refinery-maestro → doc-architect → doc-scribe → doc-auditor →
+      doc-architect → refinery-maestro → user
+    duration: "20-45 minutes"
+    touchpoints: 6
+
+# ============================================
+# ANTI-PATTERNS (What to Avoid)
+# ============================================
+anti_patterns:
+
+  AP01_gate_skip:
+    description: "Skipping quality gates to save time"
+    risk: "Low-quality artifacts enter vault"
+    mitigation: "Gates are NEVER optional - enforce every time"
+
+  AP02_orphan_tolerance:
+    description: "Allowing artifacts with < 3 connections"
+    risk: "Isolated knowledge with limited value"
+    mitigation: "Knowledge-weaver MUST create connections or flag for manual"
+
+  AP03_confidence_inflation:
+    description: "Overstating confidence to look good"
+    risk: "Misleading user, false certainty"
+    mitigation: "Confidence tied to explicit evidence, audited by system-reflector"
+
+  AP04_state_amnesia:
+    description: "Failing to update STATE.yaml during operations"
+    risk: "Cannot resume interrupted operations"
+    mitigation: "Every phase updates state before proceeding"
+
+  AP05_sequential_extraction:
+    description: "Running lenses sequentially instead of parallel"
+    risk: "Wasted time, poor UX"
+    mitigation: "Always use Task tool for P2 parallel execution"
+
+  AP06_silent_failure:
+    description: "Failing without informing user"
+    risk: "User thinks extraction succeeded when it didn't"
+    mitigation: "All failures reported with explanation and options"
+
+  AP07_principle_violation:
+    description: "Evolution that breaks P01-P20 principles"
+    risk: "System degradation"
+    mitigation: "Evolution-architect validates all proposals against principles"
+
+# ============================================
+# METADATA
+# ============================================
+metadata:
+  created_by: "Dream Team Engine"
+  created_for: "AURUM Cognitive Refinery Upgrade"
+  source_analysis: "18 agents analyzed from D:\\cognitive-refinery"
+  handoff_count: 25
+  tension_count: 6
+  vocabulary_terms: 30
+  workflow_count: 5
+  anti_pattern_count: 7
+
+# ============================================
+# END OF SYNERGY DESIGN
+# ============================================

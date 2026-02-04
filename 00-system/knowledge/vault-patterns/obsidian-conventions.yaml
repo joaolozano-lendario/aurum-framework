@@ -1,0 +1,161 @@
+# Obsidian Vault Conventions for AURUM
+# Standards for all vault outputs
+
+metadata:
+  system: "COGNITIVE REFINERY"
+  version: "1.0.0"
+
+folder_structure:
+  "00-inbox/":
+    purpose: "Raw inputs land here"
+    naming: "YYYY-MM-DD-{source-slug}.md"
+    managed_by: "user (manual input)"
+
+  "10-processing/":
+    purpose: "In-pipeline artifacts"
+    naming: "{source-slug}/"
+    managed_by: "source-decoder, refinery-maestro"
+    cleanup: "Archive after extraction complete"
+
+  "20-methodologies/":
+    purpose: "Lens 1 output - Methodologies"
+    naming: "MTH-YYYYMMDD-SEQ.md"
+    managed_by: "vault-engineer"
+
+  "21-frameworks/":
+    purpose: "Lens 2 output - Frameworks"
+    naming: "FWK-YYYYMMDD-SEQ.md"
+    managed_by: "vault-engineer"
+
+  "22-insights/":
+    purpose: "Lens 3 output - Insights"
+    naming: "INS-YYYYMMDD-SEQ.md"
+    managed_by: "vault-engineer"
+
+  "23-content-ideas/":
+    purpose: "Lens 4 output - Content Ideas"
+    naming: "CTI-YYYYMMDD-SEQ.md"
+    managed_by: "vault-engineer"
+
+  "24-connections/":
+    purpose: "Synthesis output - Connections"
+    naming: "CON-YYYYMMDD-SEQ.md"
+    managed_by: "vault-engineer"
+
+  "40-meta/":
+    purpose: "System metadata and navigation"
+    subfolders:
+      "MOCs/": "Maps of Content"
+    files:
+      "tags.md": "Tag taxonomy"
+      "sources.md": "Source registry"
+      "extraction-log.md": "All extractions"
+    managed_by: "vault-engineer"
+
+  "40-templates/":
+    purpose: "Obsidian templates for manual use"
+    managed_by: "vault-engineer"
+
+  "50-dashboards/":
+    purpose: "Dataview dashboards"
+    managed_by: "vault-engineer"
+
+frontmatter_standards:
+  required_fields:
+    - type       # methodology | framework | insight | content-idea | connection
+    - title      # Human-readable title
+    - source     # Name of original source
+    - source_type # video | transcript | article | post | book | podcast | conversation
+    - extracted_by # agent that extracted this
+    - extraction_date # YYYY-MM-DD
+    - confidence # high | medium | low
+    - tags       # Array of tags
+    - related    # Array of [[wiki links]]
+    - status     # raw | refined | validated
+
+  optional_fields:
+    - source_url
+    - source_author
+    - completeness  # complete | partial | fragment
+    - domain
+    - shareability  # 0-10 (for content-ideas)
+
+tag_taxonomy:
+  type:
+    - "#type/methodology"
+    - "#type/framework"
+    - "#type/insight"
+    - "#type/content-idea"
+    - "#type/connection"
+    - "#type/principle"
+    - "#type/anti-pattern"
+    - "#type/paradox"
+    - "#type/heuristic"
+
+  domain:
+    - "#domain/marketing"
+    - "#domain/technology"
+    - "#domain/psychology"
+    - "#domain/business"
+    - "#domain/creativity"
+    - "#domain/leadership"
+    - "#domain/learning"
+    - "#domain/writing"
+    - "#domain/systems-thinking"
+
+  source_type:
+    - "#source/video"
+    - "#source/transcript"
+    - "#source/article"
+    - "#source/post"
+    - "#source/book"
+    - "#source/podcast"
+    - "#source/conversation"
+
+  confidence:
+    - "#confidence/high"
+    - "#confidence/medium"
+    - "#confidence/low"
+
+  status:
+    - "#status/raw"
+    - "#status/refined"
+    - "#status/validated"
+
+naming_conventions:
+  files: "kebab-case, descriptive (e.g., jobs-to-be-done-framework.md)"
+  folders: "lowercase with hyphens"
+  max_filename_length: 60
+  avoid: "special characters, uppercase, spaces"
+
+linking_rules:
+  minimum_links: 2
+  link_format: "[[artifact-title]]"
+  bidirectional: true
+  moc_required: true
+
+moc_patterns:
+  format: |
+    # MOC: {Category}
+
+    ## Overview
+    {Brief description of this category}
+
+    ## Artifacts
+
+    ### By Confidence
+    #### High Confidence
+    - [[artifact-1]]
+    - [[artifact-2]]
+
+    #### Medium Confidence
+    - [[artifact-3]]
+
+    ### By Domain
+    #### {Domain 1}
+    - [[artifact-1]]
+
+    ## Statistics
+    - Total artifacts: {count}
+    - Last updated: {date}
+    - Most connected: [[artifact-x]] ({n} links)

@@ -1,0 +1,169 @@
+# ============================================
+# BASE EXPORT SCHEMA v1.0.0
+# ============================================
+# Shared schema for all AURUM export formats (Pills, Lenses, Skills, Asteroids)
+# All export schemas MUST extend this base
+# Created: PRD-008 Intelligence Export Engine | Updated: PRD-009 (LENS format)
+
+schema:
+  name: "Base Export Schema"
+  version: "1.0.0"
+  description: "Campos compartilhados entre todos os formatos de exportacao AURUM"
+  extends: null  # This IS the base
+  extended_by:
+    - "knowledge-pill.schema.yaml"
+    - "knowledge-lens.schema.yaml"
+    - "knowledge-skill.schema.yaml"
+    - "knowledge-asteroid.schema.yaml"
+
+# ============================================
+# IDENTIFICATION (required)
+# ============================================
+identification:
+  id:
+    description: "Unique identifier for the export"
+    pattern: "{FORMAT}-{TYPE}-{DOMAIN}-YYYYMMDD-SEQ"
+    required: true
+
+  type:
+    description: "Sub-type within the format (defined per schema)"
+    required: true
+
+  domain:
+    description: "Knowledge domain"
+    examples: ["copywriting", "marketing", "productivity", "sales", "pkm", "leadership"]
+    required: true
+
+  version:
+    pattern: "semver"
+    default: "1.0.0"
+    required: true
+
+# ============================================
+# CORE (required)
+# ============================================
+core:
+  name:
+    description: "Nome descritivo do export"
+    required: true
+
+  one_liner:
+    description: "Uma frase que resume o conhecimento"
+    required: true
+
+  source:
+    description: "Artifact AURUM de origem (INS-*, FWK-*, MTH-*, PAT-*, CTI-*)"
+    required: true
+
+# ============================================
+# INJECTION (required)
+# ============================================
+injection:
+  trigger:
+    description: "Condicao para ativar o export"
+    required: true
+
+  context_required:
+    description: "Contextos necessarios para aplicar"
+    type: "array"
+    required: true
+
+  activation_mode:
+    enum: ["auto", "manual", "suggest"]
+    default: "suggest"
+    required: true
+
+  priority:
+    description: "Peso para resolucao de conflitos (1-10)"
+    type: "integer"
+    min: 1
+    max: 10
+    default: 5
+    required: false
+
+# ============================================
+# LIFECYCLE (required - Issue #7)
+# ============================================
+lifecycle:
+  state:
+    enum: ["draft", "active", "deprecated", "archived", "deleted"]
+    default: "draft"
+    required: true
+    description: |
+      draft:      Criado mas nao validado
+      active:     Validado e disponivel para injecao
+      deprecated: Superseded, stale, ou fonte contradita
+      archived:   Permanentemente retirado, mantido para historico
+      deleted:    Abandonado antes de publicar (apenas drafts)
+
+  created_at:
+    type: "ISO datetime"
+    required: true
+
+  updated_at:
+    type: "ISO datetime"
+    required: false
+
+  deprecated_at:
+    type: "ISO datetime"
+    required: false
+
+  deprecated_reason:
+    type: "string"
+    required: false
+
+# ============================================
+# METADATA (required)
+# ============================================
+metadata:
+  confidence:
+    description: "Confianca no conhecimento (0.0-1.0). Nunca excede a confianca do artifact fonte."
+    type: "float"
+    min: 0.0
+    max: 1.0
+    required: true
+
+  last_validated:
+    description: "Data da ultima validacao"
+    type: "ISO date"
+    required: true
+
+  used_by_agents:
+    description: "Agents que usam este export"
+    type: "array"
+    required: false
+
+  provenance:
+    original_source:
+      description: "Fonte primaria (livro, autor, artigo)"
+      required: false
+    artifact_id:
+      description: "ID do artifact AURUM de origem"
+      required: true
+    extraction_id:
+      description: "ID da extracao AURUM"
+      required: false
+
+  usage_stats:
+    times_injected:
+      type: "integer"
+      default: 0
+    last_used:
+      type: "ISO datetime"
+      default: null
+
+# ============================================
+# QUALITY GATE (base requirements)
+# ============================================
+quality_gate:
+  base_requirements:
+    - field: "core.one_liner"
+      rule: "non-empty"
+    - field: "core.source"
+      rule: "non-empty, must reference valid AURUM artifact"
+    - field: "metadata.confidence"
+      rule: ">= 0.5 (absolute minimum)"
+    - field: "lifecycle.state"
+      rule: "valid enum value"
+    - field: "metadata.provenance.artifact_id"
+      rule: "non-empty, traceable to source (L01, L07)"

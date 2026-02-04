@@ -1,0 +1,105 @@
+# ============================================
+# KNOWLEDGE PILL: State Isolation Principle
+# ============================================
+pill:
+  id: "PILL-SYS-20260203-001"
+  type: "principle"
+  domain: "systems"
+  version: "1.0.0"
+
+  # ─── CORE ───
+  core:
+    name: "State Isolation Enables Safe Experimentation"
+    one_liner: "True parallelism requires state isolation - shared mutable state kills safe experimentation"
+    source: "INS-20260128-003"
+
+  # ─── INJECTION ───
+  injection:
+    trigger: "Quando projetar sistemas paralelos, agents independentes, ou contextos de experimentacao"
+    context_required:
+      - "Sistema com multiplos agentes ou workers"
+      - "Necessidade de experimentacao segura"
+      - "Risco de poluicao de estado compartilhado"
+    activation_mode: "suggest"
+    priority: 8
+    depends_on: []
+    incompatible_with: []
+
+  # ─── CONTENT ───
+  content:
+    essence: |
+      Quando multiplos atores compartilham estado mutavel, qualquer experimento
+      arrisca corromper o contexto compartilhado. Isso cria um efeito inibidor
+      onde atores se tornam conservadores para evitar quebrar o sistema.
+
+      State isolation nao e uma limitacao - e uma feature que libera criatividade.
+      Ao garantir que experimentos nao podem danificar o contexto principal,
+      desenvolvedores ganham liberdade para tentar abordagens ousadas.
+
+      O custo da duplicacao e vastamente menor que o custo da corrupcao.
+
+    steps:
+      - "Identifique pontos onde experimentos ou trabalho paralelo sao necessarios"
+      - "Priorize isolamento de estado sobre eficiencia de recursos"
+      - "Faca isolamento o padrao; compartilhamento e opt-in explicito"
+      - "Aceite duplicacao como custo de seguranca"
+      - "Projete pontos de 'merge' explicitos para trabalho isolado"
+
+    examples:
+      - input: "Sistema de agents AI com sub-tasks paralelas"
+        output: "Cada sub-agent opera em contexto forked isolado. Experimentos em sub-agents nao poluem contexto principal. Sub-agents podem falhar sem corromper main agent."
+      - input: "Time de desenvolvimento com feature branches"
+        output: "Cada developer trabalha em branch isolada. Experimentos nao afetam main ate merge explicito. Features falhadas podem ser deletadas sem residuo."
+      - input: "Sistema de processamento de dados em paralelo"
+        output: "Cada worker processa subset de dados com estado proprio. Falha em um worker nao contamina outros. Recovery e local, nao global."
+
+    anti_patterns:
+      - "Compartilhar estado mutavel entre agents paralelos 'para economia de recursos'"
+      - "Permitir que experimentos modifiquem estado global diretamente"
+      - "Assumir que coordenacao precoce e sempre melhor que isolamento tardio"
+      - "Otimizacao prematura: compartilhar estado antes de provar necessidade"
+
+    output_transform: |
+      ANTES (shared state):
+      Agent A ← Shared Context → Agent B
+           ↓                      ↓
+      Experiment                Experiment
+           ↓                      ↓
+      [Risk: corruption propagates]
+
+      DEPOIS (isolated state):
+      Agent A (isolated context) ┐
+      Agent B (isolated context) ├→ Explicit merge points
+      Agent C (isolated context) ┘
+           ↓
+      [Safe: experiments cannot contaminate]
+
+    validation_check:
+      - "Experimentos podem falhar sem contaminar contexto principal?"
+      - "Multiplos agents podem operar em paralelo sem race conditions?"
+      - "Estado duplicado e aceitavel como custo de seguranca?"
+      - "Ha pontos de merge explicitos para reconciliar trabalho isolado?"
+
+  # ─── LIFECYCLE ───
+  lifecycle:
+    state: "active"
+    created_at: "2026-02-03T10:00:00Z"
+    updated_at: null
+    deprecated_at: null
+    deprecated_reason: null
+
+  # ─── METADATA ───
+  metadata:
+    confidence: 0.9
+    last_validated: "2026-02-03"
+    used_by_agents: []
+    source_extraction: "EXT-20260128-001"
+    provenance:
+      original_source: "Claude Code 2.10 Update Video - World of AI"
+      artifact_id: "INS-20260128-003"
+      extraction_id: "EXT-20260128-001"
+      mined_from: null
+    usage_stats:
+      times_injected: 0
+      success_rate: null
+      last_used: null

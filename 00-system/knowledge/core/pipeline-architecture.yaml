@@ -1,0 +1,152 @@
+# AURUM Pipeline Architecture
+# 6-Phase Knowledge Refining Pipeline
+
+metadata:
+  system: "COGNITIVE REFINERY"
+  codename: "AURUM"
+  version: "1.0.0"
+
+pipeline:
+  name: "Knowledge Refining Pipeline"
+  phases: 6
+  gates: 4
+  parallel_phase: "P2-EXTRACT"
+
+  phases:
+    P0_INTAKE:
+      name: "INTAKE"
+      agent: "source-decoder"
+      elemental_state: "ÉTER (receiving)"
+      objective: "Normalize any input into processable format"
+      inputs: "Raw content (transcript, article, post, video notes, book chapter)"
+      outputs: "normalized.md with frontmatter and segments"
+      actions:
+        - "Detect input format"
+        - "Clean and normalize text"
+        - "Extract metadata (source, author, date, type)"
+        - "Segment into logical chunks"
+        - "Calculate content density score"
+      gate: "G0: Is source processable and worth extracting?"
+
+    P1_DECODE:
+      name: "DECODE"
+      agent: "refinery-maestro"
+      elemental_state: "ÉTER→ÁGUA (analyzing)"
+      objective: "Analyze content and plan extraction routing"
+      inputs: "normalized.md from P0"
+      outputs: "decode-report.md with routing plan"
+      actions:
+        - "Classify content type and richness"
+        - "Identify primary extraction opportunities per lens"
+        - "Determine which lenses to activate (all 4 or selective)"
+        - "Estimate extraction yield"
+        - "Set quality threshold for this input"
+      gate: "G1: Is routing plan approved?"
+
+    P2_EXTRACT:
+      name: "EXTRACT"
+      agents: ["methodology-distiller", "framework-crystallizer", "insight-miner", "content-alchemist"]
+      elemental_state: "TERRA + FOGO (crystallize + transmute)"
+      objective: "Extract cognitive gold through 4 parallel lenses"
+      inputs: "normalized.md + decode-report.md"
+      outputs: "Artifacts per lens (methodology/*.md, framework/*.md, insight/*.md, content-idea/*.md)"
+      parallel: true
+      actions:
+        - "Each lens agent processes the normalized content"
+        - "Each produces typed artifacts using its template"
+        - "Internal verification loop per artifact (T10)"
+        - "Confidence rating per artifact"
+      gate: "G2: Do extraction artifacts meet quality threshold?"
+
+    P3_SYNTHESIZE:
+      name: "SYNTHESIZE"
+      agent: "knowledge-weaver"
+      elemental_state: "QUINTESSÊNCIA (integration)"
+      objective: "Connect, enrich, and find emergence across lens outputs"
+      inputs: "All artifacts from P2"
+      outputs: "connections.md, enriched artifacts, gap-report.md"
+      actions:
+        - "Cross-reference all 4 lens outputs"
+        - "Detect cross-cutting patterns"
+        - "Generate [[wiki links]] between artifacts"
+        - "Identify emergent insights"
+        - "Build connection map"
+        - "Identify knowledge gaps"
+        - "Suggest next inputs"
+
+    P4_CRYSTALLIZE:
+      name: "CRYSTALLIZE"
+      agent: "vault-engineer"
+      elemental_state: "TERRA (crystallize into structure)"
+      objective: "Format, tag, link, and place artifacts in Obsidian vault"
+      inputs: "Enriched artifacts from P3"
+      outputs: "Vault-ready .md files in correct folders"
+      actions:
+        - "Apply Obsidian templates per artifact type"
+        - "Generate complete frontmatter"
+        - "Route to correct vault folders"
+        - "Apply tag taxonomy"
+        - "Insert wiki links"
+        - "Update MOCs"
+        - "Update source registry and extraction log"
+      gate: "G3: Are vault outputs correctly formatted and placed?"
+
+    P5_DELIVER:
+      name: "DELIVER"
+      agent: "refinery-maestro"
+      elemental_state: "QUINTESSÊNCIA (final integration)"
+      objective: "Deliver extraction summary and vault update report"
+      inputs: "All outputs from pipeline"
+      outputs: "Extraction summary report"
+      actions:
+        - "Compile extraction yield report"
+        - "Highlight key discoveries"
+        - "Report connection highlights"
+        - "Suggest next inputs based on gaps"
+        - "Update STATE.yaml"
+
+  gates:
+    G0:
+      phase: "Pre-P1"
+      question: "Is this source processable and worth extracting?"
+      criteria:
+        - "Content is text-based and readable"
+        - "Content has minimum density score >= 3/10"
+        - "Content is not duplicate of existing source"
+      decision: "GO / SKIP / ASK USER"
+
+    G1:
+      phase: "Pre-P2"
+      question: "Is the routing plan correct?"
+      criteria:
+        - "At least 2 lenses have estimated yield > 0"
+        - "Content type correctly classified"
+        - "Quality threshold appropriate"
+      decision: "GO / ADJUST / ASK USER"
+
+    G2:
+      phase: "Post-P2"
+      question: "Do extracted artifacts meet quality threshold?"
+      criteria:
+        - "At least 1 artifact per activated lens"
+        - "No artifact with confidence = 'none'"
+        - "Total artifacts >= 3"
+      decision: "GO / RE-EXTRACT / SKIP LOW QUALITY"
+
+    G3:
+      phase: "Post-P4"
+      question: "Are vault outputs correctly formatted?"
+      criteria:
+        - "All frontmatter fields complete"
+        - "All wiki links resolve"
+        - "All tags from taxonomy"
+        - "Files in correct folders"
+      decision: "GO / FIX / MANUAL REVIEW"
+
+  timing:
+    P0_intake: "Fast (seconds)"
+    P1_decode: "Fast (seconds)"
+    P2_extract: "Medium (parallel, depends on content length)"
+    P3_synthesize: "Medium (depends on artifact count)"
+    P4_crystallize: "Fast (template application)"
+    P5_deliver: "Fast (summary generation)"

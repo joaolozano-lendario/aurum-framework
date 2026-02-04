@@ -1,0 +1,117 @@
+# AURUM Extraction Methodology
+# The 4-Lens Parallel Extraction Framework
+
+metadata:
+  system: "COGNITIVE REFINERY"
+  codename: "AURUM"
+  version: "1.0.0"
+  created: "2026-01-27"
+
+overview: |
+  Every piece of knowledge content can be viewed through multiple lenses.
+  AURUM uses 4 parallel extraction lenses, each extracting a different
+  type of cognitive gold from the same raw input.
+
+philosophy: |
+  A diamond cutter doesn't look at a stone from one angle. They rotate it,
+  study it from every facet, then make precise cuts. AURUM does the same
+  with knowledge: 4 lenses, 4 perspectives, 4 types of extracted value.
+
+lenses:
+
+  METHODOLOGY:
+    id: "lens-methodology"
+    agent: "methodology-distiller"
+    question: "WHAT PROCESS is described or implied?"
+    extracts:
+      - Processes and workflows
+      - Step-by-step procedures
+      - SOPs (Standard Operating Procedures)
+      - Playbooks and checklists
+      - Before/after transformations
+    signals:
+      - Sequential language ("first... then... next...")
+      - Conditional logic ("if X then Y")
+      - Repeated patterns ("every time I do...")
+      - Transformation descriptions ("I went from X to Y by doing Z")
+    output_template: "tpl-methodology.md"
+    output_folder: "20-methodologies/"
+
+  FRAMEWORK:
+    id: "lens-framework"
+    agent: "framework-crystallizer"
+    question: "WHAT STRUCTURE of thinking is used?"
+    extracts:
+      - Mental models
+      - Decision matrices
+      - Taxonomies and classifications
+      - Canvases and visual frameworks
+      - Heuristics and rules of thumb
+      - Spectrums and continuums
+    signals:
+      - Categorization ("there are 3 types...")
+      - Comparison ("X differs from Y in...")
+      - Spectrum ("on one end... on the other...")
+      - Matrix ("when high X and low Y...")
+    output_template: "tpl-framework.md"
+    output_folder: "21-frameworks/"
+
+  INSIGHT:
+    id: "lens-insight"
+    agent: "insight-miner"
+    question: "WHAT PRINCIPLE lies beneath the surface?"
+    extracts:
+      - Universal principles
+      - Anti-patterns and common mistakes
+      - Paradoxes and contradictions
+      - Cross-domain connections
+      - Laws and strong correlations
+      - Counterintuitive truths
+    signals:
+      - Causal claims ("X causes Y because...")
+      - Universal statements ("this always/never...")
+      - Contrarian positions ("most people think X but actually Y")
+      - Paradoxes ("the more X, the less Y")
+    output_template: "tpl-insight.md"
+    output_folder: "22-insights/"
+
+  CONTENT:
+    id: "lens-content"
+    agent: "content-alchemist"
+    question: "WHAT CONTENT can be derived from this?"
+    extracts:
+      - Content ideas with hooks
+      - Angles and narratives
+      - Format suggestions (thread/post/video/newsletter)
+      - Repurposing opportunities
+      - Series concepts
+      - Quote-worthy passages
+    signals:
+      - Surprising data or claims (hook material)
+      - Personal stories (narrative content)
+      - Practical advice (how-to content)
+      - Debates or contrarian views (engagement content)
+    output_template: "tpl-content-idea.md"
+    output_folder: "23-content-ideas/"
+
+quality_metrics:
+  per_artifact:
+    confidence: "high | medium | low"
+    completeness: "complete | partial | fragment"
+    source_fidelity: "How closely does this match the source?"
+    actionability: "Can someone use this immediately?"
+
+  per_extraction:
+    yield: "Number of artifacts per lens"
+    total_artifacts: "Sum across all lenses"
+    connection_density: "Links per artifact"
+    emergence_count: "Synthesis-level insights found"
+
+routing_rules:
+  all_four_lenses: "Default for rich, multi-faceted content"
+  selective_lenses:
+    how_to_content: "[METHODOLOGY, CONTENT]"
+    analytical_content: "[FRAMEWORK, INSIGHT]"
+    opinion_content: "[INSIGHT, CONTENT]"
+    story_content: "[METHODOLOGY, CONTENT]"
+    data_content: "[FRAMEWORK, INSIGHT, CONTENT]"

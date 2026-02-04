@@ -1,0 +1,67 @@
+# ============================================
+# KNOWLEDGE SKILLS REGISTRY
+# ============================================
+# Central index de todas as skills do sistema
+# Auto-updated pelo skill-smith agent
+
+registry:
+  version: "1.0.0"
+  last_updated: "2026-02-03T12:00:00Z"
+  total_skills: 1
+
+# ============================================
+# SKILLS BY DOMAIN
+# ============================================
+domains:
+  productivity:
+    count: 0
+    skills: []
+
+  marketing:
+    count: 0
+    skills: []
+
+  pkm:
+    count: 0
+    skills: []
+
+  technology:
+    count: 1
+    skills:
+      - id: "SKILL-TECH-20260203-001"
+        name: "Create Forked Sub-Agent with Isolated Context"
+        type: "procedure"
+        confidence: 0.85
+        file: "31-skills/technology/SKILL-TECH-20260203-001.yaml"
+        native_human: "31-skills/_native/SKILL-TECH-20260203-001.md"
+        native_agent: ".claude/commands/AURUM/skills/skill-forked-subagent-001.md"
+        slash_command: "/AURUM:skills:skill-forked-subagent-001"
+
+# ============================================
+# SKILLS BY TYPE
+# ============================================
+by_type:
+  workflow:
+    count: 0
+    skills: []
+
+  procedure:
+    count: 1
+    skills:
+      - "SKILL-TECH-20260203-001"
+
+  checklist:
+    count: 0
+    skills: []
+
+  automation:
+    count: 0
+    skills: []
+
+# ============================================
+# QUALITY METRICS
+# ============================================
+quality:
+  average_confidence: 0.85
+  skills_above_threshold: 1
+  pending_validation: []

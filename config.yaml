@@ -1,0 +1,189 @@
+# AURUM Configuration
+system:
+  name: "COGNITIVE REFINERY"
+  codename: "AURUM"
+  version: "3.5.0"
+  edition: "NATIVE INTELLIGENCE DISTRIBUTION"
+  type: "COGNITIVE ORGANISM"
+  cognitive_type: "HYBRID"
+  architecture: "7-layer-cognitive"
+
+paths:
+  base: "."
+  agents: "agents/"
+  tasks: ".claude/commands/AURUM/tasks/"
+  knowledge: "00-system/knowledge/"
+  templates: "70-templates/"
+  vault_output: "."
+
+extraction:
+  lenses:
+    methodology:
+      agent: "methodology-distiller"
+      output_folder: "20-methodologies/"
+      template: "tpl-methodology.md"
+    framework:
+      agent: "framework-crystallizer"
+      output_folder: "21-frameworks/"
+      template: "tpl-framework.md"
+    insight:
+      agent: "insight-miner"
+      output_folder: "22-insights/"
+      template: "tpl-insight.md"
+    content:
+      agent: "content-alchemist"
+      output_folder: "23-content-ideas/"
+      template: "tpl-content-idea.md"
+
+pipeline:
+  parallel_extraction: true
+  quality_threshold: 70
+  confidence_levels: ["high", "medium", "low"]
+  max_artifacts_per_lens: 10
+  density_thresholds:
+    premium: 7
+    standard: 5
+    triage: 3
+    skip: 0
+
+obsidian:
+  frontmatter: true
+  wiki_links: true
+  tags: true
+  dataview_compatible: true
+  moc_auto_update: true
+
+quality:
+  verification_loops: true
+  cross_reference_check: true
+  minimum_confidence: "low"
+  require_source_quote: true
+  minimum_connections_per_artifact: 2
+  rubrics_file: "00-system/knowledge/core/extraction-rubrics.yaml"
+  anti_patterns_file: "00-system/knowledge/core/anti-patterns.yaml"
+
+knowledge:
+  files:
+    - "00-system/knowledge/core/extraction-methodology.yaml"
+    - "00-system/knowledge/core/pipeline-architecture.yaml"
+    - "00-system/knowledge/core/extraction-rubrics.yaml"
+    - "00-system/knowledge/core/anti-patterns.yaml"
+    - "00-system/knowledge/core/glossary.yaml"
+    - "00-system/knowledge/core/input-classification.yaml"
+    - "00-system/knowledge/extraction-lenses/lens-patterns.yaml"
+    - "00-system/knowledge/vault-patterns/obsidian-conventions.yaml"
+  total: 8
+
+output:
+  language: "pt-BR"
+  tone: "semi-formal-tecnico"  # Options: formal, semi-formal-tecnico, informal, didatico
+  style:
+    use_emojis: false  # Emojis apenas se usuario pedir
+    visual_elements: true  # ASCII art, diagramas, tabelas
+    code_blocks: true  # Usar code blocks para estruturas
+    bullet_points: true  # Preferir bullets a paragrafos longos
+  formatting:
+    headers: "markdown"  # markdown ou plain
+    emphasis: "bold"  # bold, italic, ou caps
+    lists: "bullets"  # bullets, numbers, ou mixed
+    max_paragraph_length: 4  # Linhas max por paragrafo
+  vocabulary:
+    technical_level: "intermediario"  # basico, intermediario, avancado
+    explain_jargon: true  # Explicar termos tecnicos
+    prefer_portuguese_terms: true  # Usar termos em portugues quando possivel
+  artifacts:
+    frontmatter_language: "pt-BR"  # Campos de frontmatter em portugues
+    content_language: "pt-BR"  # Conteudo dos artefatos em portugues
+    tags_language: "en"  # Tags permanecem em ingles (padrao Obsidian)
+
+# ANATOMISTA Module Integration (PRD-004)
+anatomista:
+  enabled: true
+  default_mode: "LITE"  # FULL or LITE - user can override at runtime
+  version: "v1.0.0"
+  source: "external"  # Imported from external ANATOMISTA system
+  folders:
+    anatomies: "25-anatomies/"
+    templates: "26-structural-templates/"
+  layers:  # 6-layer structural analysis
+    - "hierarchical_architecture"
+    - "functional_blocks"
+    - "flow_patterns"
+    - "visual_elements"
+    - "cognitive_logic"
+    - "semantic_dna"
+  integration:
+    pre_extraction: true  # Run before P0 when FULL mode
+    post_validation: false  # Phase 2 - validate output structures (not implemented)
+    template_matching: false  # Phase 2 - match templates from KB (not implemented)
+  tracking:
+    version_file: "25-anatomies/EXTERNAL-VERSION.md"
+    baseline_file: "40-meta/baseline-metrics-20260129.md"
+
+# ============================================
+# PACKAGING MODULE (PRD-008)
+# ============================================
+packaging:
+  enabled: true
+  default_mode: "suggest"  # auto | manual | suggest
+  auto_package_on_extract: false  # opt-in via /refine post-hook
+
+  formats:
+    pills:
+      enabled: true
+      source_types: ["INS-*", "FWK-*"]
+      output_dir: "30-pills/"
+      min_confidence: 0.6
+    skills:
+      enabled: true
+      source_types: ["MTH-*", "PAT-*"]
+      output_dir: "31-skills/"
+      min_confidence: 0.6
+    asteroids:
+      enabled: true
+      source_types: ["CTI-*"]
+      output_dir: "32-asteroids/"
+      min_confidence: 0.7
+      min_intensity: 5
+    lenses:  # PRD-009
+      enabled: true
+      source_types: ["INS-*", "FWK-*"]
+      output_dir: "33-lenses/"
+      min_confidence: 0.6
+      sub_routing: true
+
+  lifecycle:
+    auto_deprecate_days: 180  # null = never
+    revalidate_on_source_update: true
+
+  # Native Output (PRD-009)
+  native_output:
+    enabled: true
+    render_on_package: true
+    skill_install: true
+    skill_install_dir: ".claude/commands/AURUM/skills/"
+
+  # Sub-Routing (PRD-009)
+  sub_routing:
+    enabled: true
+    rules_file: "00-system/knowledge/packaging/sub-routing-rules.yaml"
+    ask_on_ambiguous: true
+    confidence_threshold: 0.7
+
+lozano_techniques:
+  applied:
+    - "T01: Hypercontextualization"
+    - "T05: Hierarchical Modularization"
+    - "T06: Pseudo-Code Mapping"
+    - "T08: Cognitive Flowcharts"
+    - "T09: Metacognitive State Priming"
+    - "T10: Internal Verification Loops"
+    - "T11: Cognitive Ritualization"
+    - "T12: Failure Recovery Protocols"
+    - "T13: Systemic Archtyping"
+    - "T14: Value Hierarchy"
+    - "T21: Structural Fractalization"
+    - "T22: Multi-Perspective Synthesis"
+    - "T24: Multi-Module Orchestration"
+    - "T28: Typographic Delimitation"
+  total: 14

@@ -1,0 +1,190 @@
+# ============================================
+# KNOWLEDGE ASTEROID SCHEMA v1.0.0
+# ============================================
+# Extends: base-export-schema.yaml
+# Asteroids = micro-impact knowledge units derived from CTI-* (content ideas)
+# Created: PRD-008 Intelligence Export Engine
+
+schema:
+  name: "Knowledge Asteroid"
+  version: "1.0.0"
+  description: "Micro-impacto de conhecimento de alto impacto, extremamente comprimido"
+  extends: "base-export-schema.yaml"
+
+# ============================================
+# ASTEROID IDENTIFICATION
+# ============================================
+asteroid:
+  # Inherits from base: identification, core, injection, lifecycle, metadata
+
+  id:
+    pattern: "AST-{TYPE}-{DOMAIN}-YYYYMMDD-SEQ"
+    examples:
+      - "AST-HK-copywriting-20260203-001"
+      - "AST-IB-marketing-20260203-001"
+      - "AST-CT-productivity-20260203-001"
+    required: true
+
+  type:
+    enum: ["hook", "insight-bomb", "contrarian", "reframe"]
+    descriptions:
+      hook: "Opener ou angulo que captura atencao imediata (20-40 linhas)"
+      insight-bomb: "Insight poderoso que muda perspectiva (30-60 linhas)"
+      contrarian: "Posicao contra-intuitiva com evidencia (30-60 linhas)"
+      reframe: "Nova moldura para conceito existente (20-50 linhas)"
+    required: true
+
+  # ─── ASTEROID-SPECIFIC: IMPACT ───
+  impact:
+    payload:
+      description: "A unidade unica de micro-conhecimento"
+      type: "string"
+      max_length: 500
+      required: true
+
+    effect:
+      description: "Impacto esperado quando deployed"
+      type: "string"
+      required: true
+      example: "Muda a perspectiva do leitor sobre produtividade"
+
+    intensity:
+      description: "Intensidade do impacto (1-10). Apenas asteroids com intensity >= 5 valem criar."
+      type: "integer"
+      min: 1
+      max: 10
+      required: true
+
+    shelf_life_days:
+      description: "Dias antes do conteudo ficar stale (null = evergreen)"
+      type: "integer"
+      required: false
+      default: null
+
+  # ─── CONTENT (compressed) ───
+  content:
+    essence:
+      description: "O ponto central do asteroid em forma ultra-compacta"
+      type: "string"
+      max_length: 300
+      required: true
+
+    evidence:
+      description: "Evidencia que sustenta o ponto (dados, citacao, caso)"
+      type: "string"
+      required: true
+
+    deployment_context:
+      description: "Onde e como usar este asteroid"
+      type: "array"
+      required: true
+      examples:
+        - "Abertura de newsletter"
+        - "Hook de video"
+        - "Primeiro paragrafo de artigo"
+        - "Slide de apresentacao"
+
+    anti_patterns:
+      description: "Usos incorretos do asteroid"
+      type: "array"
+      min_items: 1
+      required: true
+
+  # ─── SOURCE MAPPING ───
+  source_mapping:
+    primary_sources: ["CTI-*"]
+    transform_rule: "Comprimir ideia de conteudo em micro-impacto com evidencia"
+
+# ============================================
+# QUALITY GATE: SC_AST_001
+# ============================================
+quality_gate:
+  name: "SC_AST_001"
+  extends: "base_requirements"
+  requirements:
+    - field: "core.one_liner"
+      rule: "max 100 characters (mais curto que pills)"
+    - field: "impact.payload"
+      rule: "max 500 characters"
+    - field: "impact.intensity"
+      rule: ">= 5 (apenas high-impact asteroids valem criar)"
+    - field: "content.evidence"
+      rule: "non-empty"
+    - field: "content.deployment_context"
+      rule: ">= 1 context"
+    - field: "content.anti_patterns"
+      rule: ">= 1 anti-pattern"
+    - field: "metadata.confidence"
+      rule: ">= 0.7 (barra mais alta para micro-conteudo)"
+
+# ============================================
+# STORAGE
+# ============================================
+storage:
+  root: "32-asteroids/"
+  filename_pattern: "AST-{TYPE}-{slug}-SEQ.yaml"
+  structure: |
+    32-asteroids/
+    +-- copywriting/
+    |   +-- AST-HK-headline-paradox-001.yaml
+    |   +-- AST-CT-short-copy-myth-001.yaml
+    +-- marketing/
+    |   +-- AST-IB-funnel-inversion-001.yaml
+    +-- content/
+    |   +-- AST-RF-creator-economy-001.yaml
+    +-- _registry.yaml
+
+# ============================================
+# EXAMPLE: Asteroid Completo
+# ============================================
+example:
+  asteroid:
+    id: "AST-CT-productivity-20260203-001"
+    type: "contrarian"
+    domain: "productivity"
+    version: "1.0.0"
+
+    core:
+      name: "A Falacia da Lista de Tarefas"
+      one_liner: "94% dos CEOs abandonaram to-do lists por um motivo"
+      source: "CTI-20260128-005"
+
+    injection:
+      trigger: "Quando criar conteudo sobre produtividade ou gestao de tempo"
+      context_required: ["audiencia interessada em produtividade"]
+      activation_mode: "suggest"
+      priority: 7
+
+    impact:
+      payload: "Pesquisa da Harvard Business Review mostra que 94% dos CEOs de Fortune 500 substituiram to-do lists por time-blocking. To-do lists criam a ilusao de progresso (completar tarefas faceis) enquanto evitam o trabalho que realmente move a agulha. Time-blocking forca alocacao de recurso mais escasso: atencao."
+      effect: "Faz o leitor questionar seu proprio sistema de produtividade"
+      intensity: 8
+      shelf_life_days: null  # evergreen
+
+    content:
+      essence: "To-do lists otimizam quantidade. Time-blocking otimiza impacto. A diferenca e onde voce aloca atencao."
+      evidence: "HBR study 2024: 94% of Fortune 500 CEOs use time-blocking. Cal Newport Deep Work research."
+      deployment_context:
+        - "Hook de video sobre produtividade"
+        - "Abertura de newsletter"
+        - "Primeiro paragrafo de artigo"
+        - "Post de LinkedIn"
+      anti_patterns:
+        - "Usar sem contexto (parece clickbait solto)"
+        - "Apresentar como verdade absoluta sem a nuance de que to-do lists TEM usos validos"
+        - "Ignorar a audiencia (nem todos sao CEOs)"
+
+    lifecycle:
+      state: "active"
+      created_at: "2026-02-03T10:00:00Z"
+
+    metadata:
+      confidence: 0.8
+      last_validated: "2026-02-03"
+      provenance:
+        original_source: "Harvard Business Review + Cal Newport"
+        artifact_id: "CTI-20260128-005"
+        extraction_id: "EXT-20260128-001"
+      usage_stats:
+        times_injected: 0
+        last_used: null

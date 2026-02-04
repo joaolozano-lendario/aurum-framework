@@ -1,0 +1,147 @@
+# ============================================
+# KNOWLEDGE SKILL: Create Forked Sub-Agent
+# ============================================
+skill:
+  id: "SKILL-TECH-20260203-001"
+  type: "procedure"
+  domain: "technology"
+  version: "1.0.0"
+
+  # ─── CORE ───
+  core:
+    name: "Create Forked Sub-Agent with Isolated Context"
+    one_liner: "Spawn independent sub-agent in isolated context for parallel execution and safe experimentation"
+    source: "MTH-20260128-003"
+
+  # ─── INJECTION ───
+  injection:
+    trigger: "Quando precisar executar task paralela ou experimentar sem risco de poluir contexto principal"
+    context_required:
+      - "Task que se beneficia de isolamento"
+      - "Claude Code environment"
+      - "Permissao para criar/modificar skills"
+    activation_mode: "suggest"
+    priority: 7
+    depends_on: []
+    incompatible_with: []
+
+  # ─── EXECUTION ───
+  execution:
+    preconditions:
+      - "Ambiente Claude Code ativo"
+      - "Task claramente definida"
+      - "Permissao para criar arquivos em .claude/commands/"
+
+    steps:
+      - step_number: 1
+        action: "Criar arquivo de skill com context_fork"
+        detail: "Criar .claude/commands/{nome-skill}.md com frontmatter YAML incluindo 'context_fork: true'"
+        decision_point: false
+        alternatives: []
+
+      - step_number: 2
+        action: "Escrever logica da skill"
+        detail: "Definir task, prompts, hooks necessarios no corpo do arquivo. Skill deve ser self-contained."
+        decision_point: false
+        alternatives: []
+
+      - step_number: 3
+        action: "Invocar a skill"
+        detail: "Executar /{nome-skill} no prompt. Skill spawna em contexto isolado automaticamente."
+        decision_point: false
+        alternatives: []
+
+      - step_number: 4
+        action: "Monitorar execucao paralela"
+        detail: "Sub-agent opera independentemente. Nao polui historico de conversacao principal. Nao pode corromper estado do main agent."
+        decision_point: true
+        alternatives:
+          - "Se necessario interagir: usar Task tool para verificar status"
+          - "Se necessario cancelar: Task tool permite kill"
+
+      - step_number: 5
+        action: "Coletar resultados"
+        detail: "Quando sub-agent completar, coletar outputs (arquivos criados, resultados produzidos). Merge explicito de volta ao main context se necessario."
+        decision_point: false
+        alternatives: []
+
+    postconditions:
+      - "Sub-agent executou task em isolamento"
+      - "Contexto principal nao foi poluido"
+      - "Resultados foram coletados ou mergeados conforme necessario"
+
+    rollback: "Se sub-agent falhar: contexto principal nao e afetado. Simplesmente descarte o fork e tente novamente com skill modificada."
+
+    estimated_duration: "5-15 minutos (setup inicial), depois automatico"
+
+    inputs:
+      - name: "task_definition"
+        type: "string"
+        required: true
+      - name: "skill_name"
+        type: "string"
+        required: true
+
+    outputs:
+      - name: "skill_file"
+        type: "markdown"
+        location: ".claude/commands/{skill_name}.md"
+      - name: "task_results"
+        type: "varies"
+        location: "depende da task"
+
+  # ─── CONTENT ───
+  content:
+    essence: |
+      Forked sub-agents implementam o principio de state isolation.
+      Ao marcar uma skill com context_fork: true, Claude Code spawna
+      a execucao em contexto completamente isolado. Isso permite
+      experimentacao segura e execucao paralela sem risco de
+      corrupcao de estado compartilhado.
+
+      O padrao e especialmente util para:
+      - Tasks experimentais onde falha e aceitavel
+      - Processamento paralelo de multiplas subtasks
+      - Execucao de codigo potencialmente disruptivo
+      - Testes de abordagens alternativas
+
+    examples:
+      - scenario: "Testar 3 abordagens diferentes para refactoring"
+        execution: "Criar 3 skills forked (refactor-approach-1, refactor-approach-2, refactor-approach-3). Invocar todas. Cada uma opera em isolamento. Revisar resultados e escolher melhor abordagem."
+        result: "3 experimentos executados em paralelo, contexto principal limpo, melhor abordagem identificada sem contaminar tentativas anteriores."
+
+      - scenario: "Gerar multiplas variacoes de conteudo"
+        execution: "Skill forked 'generate-variants' spawna N vezes com parametros diferentes. Cada variacao em contexto isolado. Resultados agregados no final."
+        result: "N variacoes geradas em paralelo, sem que estilos/tons de uma influenciem outras."
+
+    anti_patterns:
+      - "Criar forks desnecessarios quando shared context seria apropriado"
+      - "Spawnar forks demais simultaneamente (resource limits)"
+      - "Esquecer de coletar resultados dos sub-agents (trabalho perdido)"
+      - "Tentar compartilhar estado mutavel entre main e fork (derrota o proposito)"
+
+    variants:
+      - "Forked sub-agent com hook de notificacao ao completar"
+      - "Batch de forks paralelos para processamento massivo"
+      - "Fork experimental com rollback automatico se falhar"
+
+  # ─── LIFECYCLE ───
+  lifecycle:
+    state: "active"
+    created_at: "2026-02-03T11:00:00Z"
+    updated_at: null
+
+  # ─── METADATA ───
+  metadata:
+    confidence: 0.85
+    last_validated: "2026-02-03"
+    used_by_agents: []
+    source_extraction: "EXT-20260128-001"
+    provenance:
+      original_source: "Claude Code 2.10 Update Video - World of AI"
+      artifact_id: "MTH-20260128-003"
+      extraction_id: "EXT-20260128-001"
+    usage_stats:
+      times_injected: 0
+      success_rate: null
+      last_used: null

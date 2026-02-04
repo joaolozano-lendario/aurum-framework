@@ -1,0 +1,233 @@
+# AURUM Glossary
+# Definitive terms used across the Cognitive Refinery system
+#
+# Used by: all agents, documentation, user communication
+
+metadata:
+  system: "COGNITIVE REFINERY"
+  codename: "AURUM"
+  version: "1.1.0"
+  purpose: "Shared vocabulary for unambiguous communication"
+
+# ============================================
+# CORE CONCEPTS
+# ============================================
+core:
+
+  cognitive_refinery:
+    term: "Cognitive Refinery"
+    definition: "A multi-agent system that processes raw knowledge inputs and extracts structured, connected, actionable artifacts through parallel extraction lenses"
+    analogy: "Like a gold refinery transforms raw ore into pure gold, AURUM transforms raw content into refined knowledge"
+
+  extraction_lens:
+    term: "Extraction Lens"
+    definition: "A specialized perspective through which content is analyzed to extract a specific type of cognitive artifact"
+    count: 4
+    types: ["Methodology", "Framework", "Insight", "Content"]
+    analogy: "Like a prism splits white light into colors, AURUM splits content into 4 artifact types"
+
+  cognitive_gold:
+    term: "Cognitive Gold"
+    definition: "Any structured, connected, actionable knowledge artifact produced by the refinery"
+    forms: ["Methodologies", "Frameworks", "Insights", "Content Ideas", "Connections"]
+
+  artifact:
+    term: "Artifact"
+    definition: "A single unit of extracted knowledge, formatted with frontmatter, stored in the vault, and connected to other artifacts"
+    properties: ["type", "confidence", "completeness", "connections", "source"]
+
+  vault:
+    term: "Vault"
+    definition: "The Obsidian-compatible knowledge base where all refined artifacts are stored, organized, tagged, and connected"
+    structure: "Numbered folders (00-inbox through 50-dashboards)"
+
+# ============================================
+# PIPELINE TERMS
+# ============================================
+pipeline:
+
+  intake:
+    term: "Intake (P0)"
+    definition: "First pipeline phase: normalize raw input into standard processable format"
+    agent: "source-decoder"
+    output: "normalized.md"
+
+  decode:
+    term: "Decode (P1)"
+    definition: "Second phase: classify content, assess density, plan extraction routing"
+    agent: "refinery-maestro"
+    output: "decode-report.md with routing plan"
+
+  extract:
+    term: "Extract (P2)"
+    definition: "Third phase: parallel extraction through 4 lenses simultaneously using Task tool"
+    agents: ["methodology-distiller", "framework-crystallizer", "insight-miner", "content-alchemist"]
+    output: "Typed artifacts per lens"
+
+  synthesize:
+    term: "Synthesize (P3)"
+    definition: "Fourth phase: cross-reference lens outputs, find connections, detect emergence, map gaps"
+    agent: "knowledge-weaver"
+    output: "connections, enriched artifacts, gap report"
+
+  crystallize:
+    term: "Crystallize (P4)"
+    definition: "Fifth phase: apply Obsidian templates, frontmatter, tags, links, and place in vault"
+    agent: "vault-engineer"
+    output: "Vault-ready .md files"
+
+  deliver:
+    term: "Deliver (P5)"
+    definition: "Final phase: compile yield summary, highlight discoveries, suggest next inputs"
+    agent: "refinery-maestro"
+    output: "Extraction summary report"
+
+  quality_gate:
+    term: "Quality Gate"
+    definition: "A checkpoint between phases that evaluates whether output meets criteria before proceeding"
+    gates: ["G0 (source validation)", "G1 (routing approval)", "G2 (extraction quality)", "G3 (vault quality)"]
+    rule: "Gates are NEVER skipped"
+
+# ============================================
+# ARTIFACT TYPES
+# ============================================
+artifact_types:
+
+  methodology:
+    term: "Methodology"
+    definition: "A formalized process extracted from content: named transformation with ordered steps, principles, and anti-patterns"
+    lens: "Methodology Distiller"
+    question: "WHAT PROCESS is described or implied?"
+    template: "tpl-methodology.md"
+    key_sections: ["Core Transformation (FROM > TO > VIA)", "Phases/Steps", "Key Principles", "Anti-Patterns"]
+
+  framework:
+    term: "Framework"
+    definition: "A crystallized thinking structure: mental model, decision matrix, taxonomy, canvas, cycle, or heuristic"
+    lens: "Framework Crystallizer"
+    question: "WHAT STRUCTURE of thinking is used?"
+    template: "tpl-framework.md"
+    subtypes: ["matrix", "spectrum", "hierarchy", "canvas", "cycle", "heuristic"]
+    key_sections: ["Visual Representation", "Components", "When to Use / NOT to Use"]
+
+  insight:
+    term: "Insight"
+    definition: "A deep principle, anti-pattern, paradox, or universal truth mined from content"
+    lens: "Insight Miner"
+    question: "WHAT PRINCIPLE lies beneath the surface?"
+    template: "tpl-insight.md"
+    subtypes: ["principle", "anti-pattern", "paradox", "connection", "law", "heuristic"]
+    key_sections: ["Depth Explanation", "Universality", "Limitations"]
+
+  content_idea:
+    term: "Content Idea"
+    definition: "A derived content piece with hook, target audience, format, and outline"
+    lens: "Content Alchemist"
+    question: "WHAT CONTENT can be derived from this?"
+    template: "tpl-content-idea.md"
+    key_sections: ["Hook", "Target Audience", "Format", "Outline", "Alternative Formats"]
+
+  connection:
+    term: "Connection"
+    definition: "A synthesized link between two or more artifacts with typed relationship and emergence analysis"
+    agent: "Knowledge Weaver"
+    template: "tpl-connection.md"
+    subtypes: ["reinforces", "contradicts", "extends", "analogous", "causal"]
+    key_sections: ["Connection Type", "Explanation", "Emergence", "Implications"]
+
+# ============================================
+# QUALITY TERMS
+# ============================================
+quality:
+
+  confidence:
+    term: "Confidence Level"
+    definition: "How much of the artifact was directly stated vs inferred from source"
+    levels:
+      high: "Directly stated in source, no inference"
+      medium: "Partially stated, some inference applied"
+      low: "Significantly inferred from signals"
+
+  completeness:
+    term: "Completeness"
+    definition: "How fully the artifact template is populated"
+    levels:
+      complete: "All sections substantively filled"
+      partial: "Core sections filled, some gaps"
+      fragment: "Only core idea captured"
+
+  density_score:
+    term: "Density Score"
+    definition: "0-10 rating of extractable knowledge per unit of content"
+    calculation: "source_authority(0-3) + structural_clarity(0-2) + insight_frequency(0-3) + actionability(0-2)"
+
+  yield:
+    term: "Extraction Yield"
+    definition: "Total number of artifacts produced from a single input across all lenses"
+    good_yield: ">= 5 artifacts"
+    minimum_yield: ">= 3 artifacts"
+
+  emergence:
+    term: "Emergence"
+    definition: "An insight or pattern visible only at synthesis level that no single lens could detect alone"
+    detection: "Knowledge Weaver's cross-extraction synthesis"
+
+# ============================================
+# LOZANO TERMS (Elemental States)
+# ============================================
+lozano:
+
+  eter:
+    term: "ETER"
+    definition: "Receiving state: open, non-judgmental intake of information"
+    phases: ["P0 (Intake)", "P1 (Decode)"]
+    cognitive_mode: "Receptive, scanning, classifying"
+
+  agua:
+    term: "AGUA"
+    definition: "Flowing state: analyzing, routing, planning"
+    phases: ["P1 (Decode)"]
+    cognitive_mode: "Analytical, adaptive, flowing between options"
+
+  terra:
+    term: "TERRA"
+    definition: "Crystallization state: solidifying, structuring, organizing"
+    phases: ["P2 (Extract)", "P4 (Crystallize)"]
+    cognitive_mode: "Precise, structural, definitive"
+
+  fogo:
+    term: "FOGO"
+    definition: "Transmutation state: transforming raw material into refined output"
+    phases: ["P2 (Extract)"]
+    cognitive_mode: "Intensive, transformative, creating new forms"
+
+  quintessencia:
+    term: "QUINTESSENCIA"
+    definition: "Integration state: holistic synthesis, emergence detection"
+    phases: ["P3 (Synthesize)", "P5 (Deliver)"]
+    cognitive_mode: "Integrative, emergent, holistic"
+
+# ============================================
+# OBSIDIAN TERMS
+# ============================================
+obsidian:
+
+  frontmatter:
+    term: "Frontmatter"
+    definition: "YAML metadata block at top of .md file between --- delimiters. Used by Dataview queries."
+
+  wiki_link:
+    term: "Wiki Link"
+    definition: "Obsidian internal link using [[artifact-name]] syntax. Creates bidirectional connections."
+
+  moc:
+    term: "MOC (Map of Content)"
+    definition: "A curated index page that organizes artifacts by category with contextual descriptions"
+
+  tag:
+    term: "Tag"
+    definition: "Hierarchical label (#type/methodology, #domain/marketing) for filtering and Dataview queries"
+
+  dataview:
+    term: "Dataview"
+    definition: "Obsidian plugin that queries vault using frontmatter metadata. AURUM artifacts are Dataview-compatible."

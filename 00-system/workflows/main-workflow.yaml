@@ -1,0 +1,458 @@
+# AURUM Main Workflow v2.0
+# Cognitive Organism Pipeline Orchestration
+# Includes: Extraction + Normalization + Logging + Meta-Learning
+
+metadata:
+  system: "COGNITIVE REFINERY"
+  codename: "AURUM"
+  version: "2.0.0"
+  type: "Pipeline Workflow"
+  architecture: "Living Cognitive Organism"
+
+# ============================================
+# PRIMARY WORKFLOW: Knowledge Refining Pipeline
+# ============================================
+workflow:
+  name: "Knowledge Refining Pipeline v2.0"
+  trigger: "/AURUM:tasks:refine"
+  orchestrator: "refinery-maestro"
+
+  # Visual Pipeline Map
+  # P0 → G0 → P1 → G1 → P2(parallel) → G2 → P3 → P4 → G3 → P4.5 → P5 → P5.5
+  #                                                          ↑NEW      ↑NEW
+  # P4.5 = Normalize (auto)
+  # P5.5 = Log + Reflect (auto)
+
+  phases:
+    # ── PERCEPTION ──────────────────────────────────
+    - id: P0
+      name: "INTAKE"
+      squad: "perception"
+      agent: "source-decoder"
+      state: "ETER"
+      description: "Receive and normalize raw input without judgment"
+      actions:
+        - "Accept input (paste, file path, or URL)"
+        - "Detect format (8 types: transcript, article, video, social, book, podcast, conversation, academic)"
+        - "Normalize to standard markdown"
+        - "Extract metadata (source, author, date, url, language)"
+        - "Segment into logical chunks by topic"
+        - "Calculate density score (0-10)"
+        - "Generate extraction ID: EXT-YYYY-MM-DD-NNN"
+      input: "Raw text or file path"
+      output: "20-processing/{extraction-id}/normalized.md"
+      gate:
+        id: G0
+        name: "Source Validation"
+        question: "Source processable and worth extracting?"
+        checklist:
+          - "Content is text-based and readable"
+          - "Density score calculated"
+          - "Not duplicate (check 50-logs/operations/)"
+          - "Language supported"
+          - "Metadata extracted"
+        auto_pass_if: "density_score >= 5 AND not_duplicate"
+        ask_user_if: "density_score 3-4 OR uncertain_duplicate"
+        auto_fail_if: "density_score < 3 OR non_text OR confirmed_duplicate"
+
+    # ── DECODE ──────────────────────────────────────
+    - id: P1
+      name: "DECODE"
+      squad: "orchestration"
+      agent: "refinery-maestro"
+      state: "ETER_TO_AGUA"
+      description: "Classify content and create extraction routing plan"
+      actions:
+        - "Classify content type against 8 types"
+        - "Identify extraction opportunities per lens"
+        - "Create routing plan (which lenses, what threshold)"
+        - "Estimate yield per lens"
+        - "Determine parallel vs sequential extraction"
+      input: "normalized.md + density_score"
+      output: "20-processing/{extraction-id}/decode-report.md"
+      gate:
+        id: G1
+        name: "Routing Approval"
+        question: "Routing plan approved?"
+        always_ask_user: true
+        present: "Content type, density, selected lenses, threshold, estimated yield"
+
+    # ── EXTRACTION ──────────────────────────────────
+    - id: P2
+      name: "EXTRACT"
+      squad: "extraction"
+      agents:
+        - "methodology-distiller"
+        - "framework-crystallizer"
+        - "insight-miner"
+        - "content-alchemist"
+      state: "TERRA_FOGO"
+      description: "Parallel multi-lens extraction - the core transformation"
+      parallel: true
+      tool: "Task"
+      actions:
+        - "Each lens processes normalized content independently"
+        - "Each produces typed artifacts using templates"
+        - "Internal verification per artifact (confidence, completeness)"
+        - "Confidence rating per artifact (honest, never inflated)"
+        - "Each artifact gets unique ID: ART-YYYY-MM-DD-NNN"
+      input: "normalized.md + decode-report.md"
+      output: "Typed artifacts (pre-vault)"
+      gate:
+        id: G2
+        name: "Extraction Quality"
+        question: "Extraction quality meets threshold?"
+        checklist:
+          - "Total artifacts >= 3"
+          - "No artifact with confidence = none"
+          - "At least 1 artifact rated 'good' or better"
+          - "All artifacts have source attribution"
+          - "No anti-pattern violations (AP06-AP10)"
+        auto_pass_if: "total_artifacts >= 5 AND all_have_confidence"
+        ask_user_if: "total_artifacts 3-4 OR any_low_confidence"
+        auto_fail_if: "total_artifacts < 3"
+
+    # ── SYNTHESIS ───────────────────────────────────
+    - id: P3
+      name: "SYNTHESIZE"
+      squad: "infrastructure"
+      agent: "knowledge-weaver"
+      state: "QUINTESSENCIA"
+      description: "Cross-reference, connect, and detect emergence"
+      actions:
+        - "Cross-reference all lens outputs (intra-extraction)"
+        - "Compare with existing vault artifacts (inter-extraction)"
+        - "Generate typed connections (reinforces/contradicts/extends/analogous/causal)"
+        - "Detect emergent patterns (visible only at synthesis level)"
+        - "Map knowledge gaps"
+        - "Enrich artifacts with [[wiki links]]"
+        - "Each connection gets unique ID: CON-YYYY-MM-DD-NNN"
+      input: "All P2 artifacts"
+      output:
+        - "30-refined/connections/*.md"
+        - "Enriched artifacts with [[links]]"
+        - "gap-report.md"
+
+    # ── CRYSTALLIZATION ─────────────────────────────
+    - id: P4
+      name: "CRYSTALLIZE"
+      squad: "infrastructure"
+      agent: "vault-engineer"
+      state: "TERRA"
+      description: "Format and place artifacts in Obsidian vault"
+      actions:
+        - "Apply correct template per artifact type"
+        - "Generate complete frontmatter (ZERO empty required fields)"
+        - "Route to correct folder (30-refined/{type}/)"
+        - "Apply tags from taxonomy (40-meta/tags.md)"
+        - "Insert wiki links from synthesis"
+        - "Update relevant MOCs (40-meta/MOCs/)"
+        - "Update extraction log (50-logs/extraction-log.md)"
+        - "Update source registry (40-meta/sources.md)"
+      input: "Enriched artifacts from Knowledge Weaver"
+      output: "Vault-ready .md files in 30-refined/"
+      gate:
+        id: G3
+        name: "Vault Quality"
+        question: "Vault outputs correctly formatted?"
+        checklist:
+          - "All frontmatter complete (no empty required fields)"
+          - "All wiki links resolve to existing files"
+          - "All tags from approved taxonomy"
+          - "Files in correct vault folders"
+          - "Naming convention followed (kebab-case, max 60 chars)"
+          - "MOCs updated with new entries"
+          - "Extraction log updated"
+        auto_check: true
+        validation_method: "Glob + Grep structural verification"
+
+    # ── NORMALIZATION (NEW v2.0) ────────────────────
+    - id: P4.5
+      name: "NORMALIZE"
+      squad: "infrastructure"
+      agent: "normalizer"
+      state: "TERRA"
+      description: "Post-crystallization compliance verification"
+      trigger: "automatic after P4"
+      actions:
+        - "Validate all newly created artifacts against schema"
+        - "Check tag taxonomy compliance"
+        - "Verify link integrity"
+        - "Check naming conventions"
+        - "Verify MOC membership"
+        - "Auto-fix safe violations"
+        - "Report unfixable issues"
+      input: "Newly crystallized artifacts"
+      output: "Compliance report"
+      gate:
+        id: GN1
+        name: "Normalization Check"
+        question: "All artifacts comply with vault standards?"
+        auto_pass_if: "compliance >= 95%"
+        ask_user_if: "compliance < 95% AND has_fixable_issues"
+
+    # ── DELIVERY ────────────────────────────────────
+    - id: P5
+      name: "DELIVER"
+      squad: "orchestration"
+      agent: "refinery-maestro"
+      state: "QUINTESSENCIA"
+      description: "Compile results and present to user"
+      actions:
+        - "Compile yield report (actual artifact counts)"
+        - "Highlight key discoveries and surprises"
+        - "Report connections found (count and types)"
+        - "Report emergence detected (if any)"
+        - "Present gap analysis"
+        - "Suggest next inputs based on gaps"
+        - "Update STATE.yaml"
+      input: "All pipeline outputs + compliance report"
+      output: "Extraction summary presented to user"
+
+    # ── LOG & REFLECT (NEW v2.0) ────────────────────
+    - id: P5.5
+      name: "LOG_AND_REFLECT"
+      squad: "meta-cognition + infrastructure"
+      agents:
+        - "log-chronicler"
+        - "reflexion-engine"
+      state: "QUINTESSENCIA"
+      description: "Record operation and capture meta-learnings"
+      trigger: "automatic after P5"
+      actions:
+        - "Log Chronicler: Create operation log in 50-logs/operations/"
+        - "Log Chronicler: Update dashboard data"
+        - "Reflexion Engine: Analyze extraction quality"
+        - "Reflexion Engine: Capture learnings in 50-logs/learnings/"
+        - "Reflexion Engine: Flag actionable learnings for evolution"
+      input: "Complete pipeline metrics + artifacts + yield report"
+      output:
+        - "50-logs/operations/OP-{date}-{seq}.md"
+        - "50-logs/learnings/LRN-{date}-{seq}.md (if learning detected)"
+
+  # ============================================
+  # ERROR HANDLING
+  # ============================================
+  error_handling:
+    P0_intake_failure:
+      condition: "Input cannot be normalized (binary, corrupted, empty)"
+      action: "Report failure with specific reason"
+      recovery: "Ask user for alternative format or direct paste"
+      state_update: "Log failed attempt in STATE.yaml"
+      logging: "Log Chronicler creates failed operation log"
+
+    P1_decode_failure:
+      condition: "Cannot classify content or density = 0"
+      action: "Default to type='unknown', density=3, all lenses"
+      recovery: "Ask user to describe content type"
+
+    P2_single_lens_failure:
+      condition: "One lens fails but others succeed"
+      action: "Log failed lens, continue pipeline with remaining"
+      minimum: "At least 1 lens must succeed to continue"
+      state_update: "Mark partial extraction in STATE.yaml"
+
+    P2_all_lenses_failure:
+      condition: "All extraction lenses return 0 artifacts"
+      action: "Report to user: content not suitable for extraction"
+      recovery: "Offer retry with lower threshold or different content"
+
+    P3_synthesis_failure:
+      condition: "Too few artifacts for synthesis (< 2)"
+      action: "Skip synthesis, proceed to crystallize"
+      note: "Mark artifacts as 'synthesis deferred' for next /synthesize run"
+
+    P4_crystallize_failure:
+      condition: "Template application fails or frontmatter invalid"
+      action: "Retry with strict validation"
+      recovery: "Output raw artifacts without vault formatting; flag for manual fix"
+
+    P4_5_normalization_failure:
+      condition: "Compliance check cannot run or finds critical issues"
+      action: "Report issues, do NOT block delivery"
+      note: "Normalization failures are non-blocking; artifacts are already in vault"
+
+    P5_5_logging_failure:
+      condition: "Cannot create operation log or learning"
+      action: "Log warning, continue"
+      note: "Logging failure should never block the user from receiving results"
+
+    pipeline_interruption:
+      condition: "Session ends mid-pipeline"
+      action: "Save state to STATE.yaml: current phase, completed artifacts, pending work"
+      recovery: "/AURUM:tasks:refine --resume continues from last checkpoint"
+
+    degraded_mode:
+      description: "When multiple failures occur in single run"
+      protocol:
+        - "Complete whatever lenses succeeded"
+        - "Crystallize successful artifacts only"
+        - "Report partial results with clear failure log"
+        - "Mark extraction as 'partial' in extraction log"
+        - "Update STATE.yaml with degraded status"
+        - "Log operation with status='partial'"
+        - "Capture learning about failure patterns"
+        - "Suggest re-processing after troubleshooting"
+
+  # ============================================
+  # ANTI-PATTERNS
+  # ============================================
+  anti_patterns:
+    reference: "00-system/knowledge/core/anti-patterns.yaml"
+    critical_checks:
+      - "AP01: Never skip gates"
+      - "AP02: Never create orphan artifacts (min 2 connections)"
+      - "AP03: Never inflate confidence ratings"
+      - "AP04: Never leave empty frontmatter fields"
+      - "AP05: Never create broken wiki links"
+      - "AP17: Never run extraction sequentially"
+      - "AP18: Never skip reading STATE.yaml"
+      - "AP19: Never process duplicate sources"
+
+  # ============================================
+  # HEURISTICS (v2.0)
+  # ============================================
+  heuristics:
+    H1: "Perception Before Judgment - receive input in ETER state before classifying"
+    H2: "Parallelism-First - use Task tool for concurrent extraction"
+    H3: "Quality Gates Inviolable - NEVER skip a gate"
+    H4: "Total Traceability - every artifact has ID, links to source, extraction ID"
+    H5: "Atomic Modularity - one idea per note, one change per PRD"
+    H6: "Mandatory Connection - minimum 2 links per artifact"
+    H7: "Honest Confidence - rubric-based, never generous"
+    H8: "Graceful Degradation - partial results better than no results"
+    H9: "Continuous Reflection - every operation generates learning"
+    H10: "Traceable Evolution - system changes documented via PRDs"
+
+  # ============================================
+  # META-PRINCIPLES
+  # ============================================
+  meta_principles:
+    MP1: "The organism never stops learning"
+    MP2: "The map IS the territory (vault = knowledge)"
+    MP3: "Consciousness precedes action (STATE.yaml first)"
+    MP4: "Emergence is the most valuable output"
+    MP5: "Silence is information (gaps are as valuable as content)"
+
+  # ============================================
+  # PRINCIPLES
+  # ============================================
+  principles:
+    - "NEVER skip gates (AP01)"
+    - "ALWAYS run extraction lenses in parallel via Task tool (AP17)"
+    - "ALWAYS apply templates consistently (AP04)"
+    - "ALWAYS generate connections in synthesis (AP02)"
+    - "Confidence ratings must be honest (AP03)"
+    - "Every artifact needs at least 2 connections (AP02)"
+    - "ALWAYS read STATE.yaml at session start (AP18)"
+    - "ALWAYS check extraction log for duplicates (AP19)"
+    - "ALWAYS update STATE.yaml at pipeline end"
+    - "ALWAYS log operations post-delivery (v2.0)"
+    - "ALWAYS capture learnings post-delivery (v2.0)"
+    - "Degraded mode is acceptable; silent failure is NOT"
+
+# ============================================
+# SECONDARY WORKFLOWS (NEW v2.0)
+# ============================================
+
+normalization_workflow:
+  name: "Vault Normalization"
+  trigger: "/AURUM:tasks:audit-vault OR /AURUM:tasks:normalize"
+  orchestrator: "normalizer"
+  phases:
+    - id: N1
+      name: "SCAN"
+      actions: ["Enumerate notes", "Validate each against schema"]
+    - id: N2
+      name: "REPORT"
+      actions: ["Compile violations by severity", "Calculate compliance %"]
+    - id: N3
+      name: "FIX"
+      actions: ["Auto-fix safe issues", "Ask user about ambiguous fixes"]
+      gate:
+        id: GN2
+        question: "Fixes applied correctly?"
+        auto_check: true
+    - id: N4
+      name: "VERIFY"
+      actions: ["Re-scan fixed notes", "Confirm compliance improved"]
+    - id: N5
+      name: "LOG"
+      actions: ["Create operation log in 50-logs/operations/"]
+
+meta_learning_workflow:
+  name: "Meta-Learning Reflection"
+  trigger: "/AURUM:tasks:reflect OR auto post-delivery"
+  orchestrator: "reflexion-engine"
+  phases:
+    - id: R1
+      name: "COLLECT"
+      actions: ["Read operation logs", "Read artifacts", "Read metrics"]
+    - id: R2
+      name: "REFLECT"
+      actions: ["Analyze quality", "Detect patterns", "Identify blind spots"]
+    - id: R3
+      name: "CAPTURE"
+      actions: ["Create learning notes in 50-logs/learnings/"]
+      gate:
+        id: GM1
+        question: "Learning quality sufficient?"
+        criteria: "Learning has clear observation, analysis, and implication"
+    - id: R4
+      name: "PROPAGATE"
+      actions: ["Flag actionable learnings", "Trigger evolution if needed"]
+
+evolution_workflow:
+  name: "System Evolution"
+  trigger: "/AURUM:tasks:propose-evolution OR /AURUM:tasks:synthesize-evolution"
+  orchestrator: "evolution-architect"
+  phases:
+    - id: E1
+      name: "GATHER"
+      actions: ["Collect learnings", "Read system state", "Check existing proposals"]
+    - id: E2
+      name: "ANALYZE"
+      actions: ["Cross-analyze inputs", "Identify improvements", "Map dependencies"]
+    - id: E3
+      name: "GENERATE"
+      actions: ["Create atomic PRDs", "Link to evidence", "Estimate impact"]
+    - id: E4
+      name: "REVIEW"
+      gate:
+        id: GE2
+        question: "User approves evolution proposal?"
+        always_ask_user: true
+    - id: E5
+      name: "IMPLEMENT"
+      actions: ["Execute PRD steps", "Verify success criteria"]
+      gate:
+        id: GE3
+        question: "Evolution implemented correctly?"
+        auto_check: true
+    - id: E6
+      name: "LOG"
+      actions: ["Update proposal status", "Log operation", "Capture learning"]
+
+synthesis_workflow:
+  name: "Cross-Vault Synthesis"
+  trigger: "/AURUM:tasks:synthesize"
+  orchestrator: "knowledge-weaver"
+  phases:
+    - id: S1
+      name: "SCOPE"
+      actions: ["Determine synthesis scope (full vault or subset)"]
+    - id: S2
+      name: "CROSS-REFERENCE"
+      actions: ["Compare all artifacts in scope", "Detect connections"]
+    - id: S3
+      name: "EMERGENCE"
+      actions: ["Look for patterns across 3+ artifacts", "Detect contradictions"]
+    - id: S4
+      name: "GAPS"
+      actions: ["Identify missing connections", "Find under-represented domains"]
+    - id: S5
+      name: "OUTPUT"
+      actions: ["Create connection artifacts", "Enrich existing artifacts", "Update gap report"]
+    - id: S6
+      name: "NORMALIZE_AND_LOG"
+      actions: ["Normalizer validates new artifacts", "Log Chronicler records operation"]

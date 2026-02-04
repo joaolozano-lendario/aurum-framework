@@ -1,0 +1,151 @@
+# ============================================
+# ARTIFACT-TO-EXPORT MAPPING v1.0.0
+# ============================================
+# Lookup table para routing decisions do export-maestro
+# Forward mapping (artifact -> export) e reverse mapping (export -> artifact)
+# Created: PRD-008 Intelligence Export Engine
+
+mapping:
+  version: "1.0.0"
+  description: "Mapeia artifacts do vault para formatos exportaveis"
+
+  # ============================================
+  # FORWARD MAPPING: artifact -> possible exports
+  # ============================================
+  artifact_to_export:
+    "INS-*":
+      can_produce: ["pill", "lens"]  # PRD-009: sub-routing enabled
+      sub_routing:
+        principle:
+          target: "pill"
+          pill_type: "heuristic"
+          transformer: "pill-forge"
+        mental_model:
+          target: "lens"
+          lens_type: "model"
+          transformer: "lens-crafter"
+      default_transformer: "pill-forge"  # Conservative default
+      requires:
+        - "principio atomico claro (pill) OU modelo mental (lens)"
+        - "confidence >= 0.6"
+        - ">= 2 conexoes"
+      compression: "1:0.3 (pill), 1:0.4 (lens)"
+      sub_routing_rules: "00-system/knowledge/packaging/sub-routing-rules.yaml"
+
+    "FWK-*":
+      can_produce: ["pill", "lens"]  # PRD-009: sub-routing enabled
+      sub_routing:
+        component_based:
+          target: "pill"
+          pill_type: "framework"
+          transformer: "pill-forge"
+        thinking_framework:
+          target: "lens"
+          lens_type: "framework"
+          transformer: "lens-crafter"
+      default_transformer: "pill-forge"  # Conservative default
+      requires:
+        - "componentes discretos (pill) OU framework de pensamento (lens)"
+        - "confidence >= 0.6"
+        - ">= 2 conexoes"
+      compression: "1:0.3 (pill), 1:0.4 (lens)"
+      sub_routing_rules: "00-system/knowledge/packaging/sub-routing-rules.yaml"
+
+    "MTH-*":
+      can_produce: ["skill"]
+      preferred_skill_type: "workflow"
+      alternate_skill_type: "procedure"
+      transformer: "skill-smith"
+      requires:
+        - ">= 3 passos explicitos"
+        - "passos executaveis"
+        - "confidence >= 0.6"
+      compression: "1:0.5"
+
+    "PAT-*":
+      can_produce: ["skill", "pill"]  # PRD-009: sub-routing (WIRE deferred to PRD-010)
+      sub_routing:
+        heuristic:
+          target: "skill"
+          skill_type: "checklist"
+          transformer: "skill-smith"
+        connection:
+          target: "skill"  # WIRE format deferred to PRD-010, fallback to skill
+          skill_type: "checklist"
+          transformer: "skill-smith"
+          wire_flag: true  # Flag for future WIRE conversion
+      default_transformer: "skill-smith"
+      requires:
+        - ">= 3 observacoes"
+        - "confidence >= 0.7"
+      compression: "1:0.4"
+      sub_routing_rules: "00-system/knowledge/packaging/sub-routing-rules.yaml"
+
+    "CTI-*":
+      can_produce: ["asteroid"]
+      preferred_asteroid_type: "hook"
+      alternate_types: ["insight-bomb", "contrarian", "reframe"]
+      transformer: "asteroid-belt"
+      requires:
+        - "angulo especifico"
+        - "intensity >= 5"
+        - "confidence >= 0.7"
+      compression: "1:0.15"
+
+  # ============================================
+  # REVERSE MAPPING: export -> source artifacts
+  # ============================================
+  export_to_artifact:
+    pill:
+      sources: ["INS-* (principle)", "FWK-* (component_based)", "PAT-*"]
+      storage: "30-pills/"
+      transformer: "pill-forge"
+      quality_gate: "SC_PILL_001"
+
+    lens:  # PRD-009: NEW export format
+      sources: ["INS-* (mental_model)", "FWK-* (thinking_framework)"]
+      storage: "33-lenses/"
+      transformer: "lens-crafter"
+      quality_gate: "SC_LENS_001"
+
+    skill:
+      sources: ["MTH-*", "PAT-*"]
+      storage: "31-skills/"
+      transformer: "skill-smith"
+      quality_gate: "SC_SKILL_001"
+
+    asteroid:
+      sources: ["CTI-*"]
+      storage: "32-asteroids/"
+      transformer: "asteroid-belt"
+      quality_gate: "SC_AST_001"
+
+  # ============================================
+  # ROUTING DECISION TREE
+  # ============================================
+  routing_logic: |
+    INPUT: artifact_id
+
+    1. PARSE prefix:
+       artifact_id.startsWith("MTH-") -> DIRECT route to skill-smith
+       artifact_id.startsWith("CTI-") -> DIRECT route to asteroid-belt
+       artifact_id.startsWith("INS-") -> SUB-ROUTE (principle→pill-forge, mental_model→lens-crafter)
+       artifact_id.startsWith("FWK-") -> SUB-ROUTE (component_based→pill-forge, thinking_framework→lens-crafter)
+       artifact_id.startsWith("PAT-") -> SUB-ROUTE (heuristic→skill-smith, connection→skill-smith [WIRE flag])
+       else -> REJECT (unknown artifact type)
+
+    2. SUB-ROUTE (if applicable):
+       - Load sub-routing-rules.yaml
+       - Analyze artifact content for signals (keywords, structure, frontmatter)
+       - Score each sub-type (keyword 40%, structural 35%, frontmatter 25%)
+       - If best score >= 0.7: auto-classify
+       - If best score < 0.7: AskUser for classification
+       - Log decision to 40-meta/sub-routing-log.md
+
+    3. VALIDATE requirements per mapping above
+
+    4. ROUTE to transformer with:
+       - artifact_id
+       - target_format (pill | lens | skill | asteroid)
+       - sub_type (if sub-routed)
+       - packaging_config

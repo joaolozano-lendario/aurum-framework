@@ -1,0 +1,506 @@
+# ============================================
+# KNOWLEDGE LENS SCHEMA v1.0.0
+# ============================================
+# Schema para Knowledge Lenses - frameworks de pensamento injetaveis em agents
+# Criado: 2026-02-03 | PRD-009 (Native Intelligence Distribution Engine)
+# Extends: base-export-schema.yaml
+#
+# A LENS is NOT a compressed summary (that's a PILL).
+# A LENS is a TOOL FOR THINKING. The test: does reading this change
+# HOW someone reasons about a problem? If yes -> LENS. If it just
+# informs them of a fact -> PILL.
+
+schema:
+  name: "Knowledge Lens"
+  version: "1.0.0"
+  description: "Framework de pensamento injetavel em agents AURUM - muda COMO voce pensa"
+  extends: "base-export-schema.yaml"
+
+# ============================================
+# ESTRUTURA DA LENS
+# ============================================
+lens:
+  # --- IDENTIFICACAO (obrigatorio) ---
+  id:
+    pattern: "LENS-{TYPE}-{DOMAIN}-YYYYMMDD-SEQ"
+    example: "LENS-MDL-strategy-20260203-001"
+    required: true
+
+  type:
+    enum: ["mental-model", "analytical-framework", "reasoning-tool", "perspective"]
+    descriptions:
+      mental-model: "Modelo mental que muda como voce ve um dominio (80-150 linhas)"
+      analytical-framework: "Ferramenta de analise multi-dimensional (100-200 linhas)"
+      reasoning-tool: "Procedimento de pensamento estruturado (60-120 linhas)"
+      perspective: "Shift unico de perspectiva para reframing (40-80 linhas)"
+    required: true
+
+  domain:
+    examples: ["strategy", "thinking", "analysis", "pkm", "decision-making", "leadership", "marketing"]
+    required: true
+
+  version:
+    pattern: "semver"
+    default: "1.0.0"
+    required: true
+
+  # --- CORE (obrigatorio) ---
+  core:
+    name:
+      description: "Nome descritivo da lens"
+      required: true
+
+    one_liner:
+      description: "Uma frase que resume o framework de pensamento"
+      max_length: 140
+      required: true
+
+    source:
+      description: "Origem do conhecimento (pessoa, livro, metodo)"
+      required: true
+
+    central_question:
+      description: "A pergunta central que esta lens ajuda a responder"
+      required: true
+      example: "Como classificar problemas pelo grau de complexidade e previsibilidade?"
+
+  # --- OPTICS (obrigatorio - LENS-SPECIFIC) ---
+  optics:
+    dimensions:
+      description: "Os eixos/dimensoes de analise que esta lens fornece"
+      type: "array"
+      min_items: 2
+      required: true
+      structure:
+        name: "Nome da dimensao"
+        description: "O que esta dimensao analisa"
+        spectrum: "Extremos do espectro (se aplicavel)"
+      example:
+        - name: "Complexity"
+          description: "Grau de previsibilidade do sistema"
+          spectrum: "Simple <-> Chaotic"
+        - name: "Agency"
+          description: "Quanta influencia voce tem sobre o resultado"
+          spectrum: "Full control <-> No control"
+
+    when_to_use:
+      description: "Situacoes onde esta lens e mais valiosa"
+      type: "array"
+      min_items: 2
+      required: true
+      example:
+        - "Quando enfrentar um problema que nao responde a abordagens tradicionais"
+        - "Quando precisar decidir qual estrategia de gestao usar"
+
+    what_it_reveals:
+      description: "O que se torna visivel quando se olha atraves desta lens"
+      type: "string"
+      required: true
+      example: "Revela que problemas complexos exigem abordagens emergentes, nao planejamento detalhado"
+
+    what_it_hides:
+      description: "Pontos cegos - o que esta lens nao captura (NUNCA pular)"
+      type: "string"
+      required: true
+      critical: true
+      example: "Nao captura transicoes entre dominios - um problema pode mudar de complexo para complicado"
+
+    complements:
+      description: "Outras lenses que complementam esta"
+      type: "array"
+      required: false
+      example: ["LENS-MDL-strategy-20260203-002", "LENS-AFW-analysis-20260203-001"]
+
+    application_prompt:
+      description: "Template de prompt para ativar esta lens em raciocinio"
+      type: "string"
+      required: true
+      must_contain_placeholder: true
+      example: "Analyze {X} through the Cynefin lens: is this problem simple, complicated, complex, or chaotic? What does each classification imply for your approach?"
+
+    perspective_shift:
+      description: "A mudanca de perspectiva que esta lens produz"
+      type: "string"
+      required: true
+      example: "De 'qual e o melhor plano?' para 'qual tipo de problema e este?'"
+
+  # --- INJECTION (obrigatorio) ---
+  injection:
+    trigger:
+      description: "Condicao para ativar a lens"
+      example: "Quando analisar problemas complexos ou decidir estrategia de abordagem"
+      required: true
+
+    context_required:
+      description: "Lista de contextos necessarios para aplicar"
+      type: "array"
+      example: ["problema ou situacao a analisar", "dominio de aplicacao", "stakeholders envolvidos"]
+      required: true
+
+    activation_mode:
+      enum: ["auto", "manual", "suggest"]
+      default: "suggest"
+      description: |
+        auto: Ativa automaticamente quando trigger match
+        manual: So ativa se usuario pedir explicitamente
+        suggest: Sugere ao usuario, aguarda confirmacao
+      required: true
+
+    depends_on:
+      description: "IDs de lenses pre-requisito"
+      type: "array"
+      required: false
+
+    priority:
+      description: "Peso para resolucao de conflitos (1-10)"
+      type: "integer"
+      min: 1
+      max: 10
+      default: 5
+      required: false
+
+    complementary_with:
+      description: "Lenses que funcionam bem em conjunto"
+      type: "array"
+      required: false
+
+  # --- CONTENT (obrigatorio) ---
+  content:
+    framework_description:
+      description: "Descricao do framework de pensamento - o CORE da lens"
+      type: "multiline string"
+      required: true
+
+    dimension_details:
+      description: "Detalhamento de cada dimensao com exemplos"
+      type: "array"
+      required: true
+      structure:
+        dimension: "Nome da dimensao"
+        explanation: "Como analisar usando esta dimensao"
+        examples:
+          - context: "Situacao"
+            analysis: "Como a dimensao se aplica"
+
+    examples:
+      description: "Exemplos de aplicacao da lens"
+      type: "array"
+      min_items: 1
+      structure:
+        situation: "Contexto ou problema"
+        lens_applied: "Como a lens foi aplicada"
+        insight_gained: "O que se tornou visivel"
+      required: true
+
+    anti_patterns:
+      description: "O que NAO fazer ao usar esta lens"
+      type: "array"
+      min_items: 1
+      required: true
+
+    output_transform:
+      description: "Como o pensamento muda antes/depois da lens"
+      type: "multiline string"
+      required: false
+
+  # --- LIFECYCLE (PRD-008/009) ---
+  lifecycle:
+    state:
+      enum: ["draft", "active", "deprecated", "archived", "deleted"]
+      default: "draft"
+      required: true
+      description: "Estado no ciclo de vida - ver export-lifecycle.yaml"
+
+    created_at:
+      type: "ISO datetime"
+      required: true
+
+    updated_at:
+      type: "ISO datetime"
+      required: false
+
+    deprecated_at:
+      type: "ISO datetime"
+      required: false
+
+    deprecated_reason:
+      type: "string"
+      required: false
+
+  # --- METADATA (obrigatorio) ---
+  metadata:
+    confidence:
+      description: "Confianca no framework (0.0-1.0)"
+      type: "float"
+      min: 0.0
+      max: 1.0
+      required: true
+
+    last_validated:
+      description: "Data da ultima validacao"
+      type: "ISO date"
+      required: true
+
+    used_by_agents:
+      description: "Lista de agents que usam esta lens"
+      type: "array"
+      required: true
+
+    source_extraction:
+      description: "ID da extracao que originou esta lens"
+      pattern: "EXT-YYYYMMDD-SEQ"
+      required: false
+
+    provenance:
+      original_source:
+        description: "Fonte primaria (livro, autor, artigo)"
+        required: false
+      artifact_id:
+        description: "ID do artifact AURUM de origem"
+        required: true
+      extraction_id:
+        description: "ID da extracao AURUM"
+        required: false
+      mined_from:
+        description: "ID do mining batch"
+        required: false
+
+    usage_stats:
+      times_applied:
+        type: "integer"
+        default: 0
+      insights_generated:
+        type: "integer"
+        default: 0
+      last_used:
+        type: "ISO datetime"
+        default: null
+
+# ============================================
+# SOURCE MAPPING
+# ============================================
+source_mapping:
+  primary_sources: ["INS-*", "FWK-*"]
+  sub_route: "mental_model or analytical_framework signals"
+  transformer: "lens-crafter"
+  handoff: "HO-em-lc (export-maestro -> lens-crafter)"
+
+# ============================================
+# QUALITY GATE: SC_LENS_001
+# ============================================
+quality_gate:
+  name: "SC_LENS_001"
+  version: "1.0.0"
+  requirements:
+    - field: "core.one_liner"
+      rule: "max 140 characters"
+      severity: CRITICAL
+
+    - field: "core.central_question"
+      rule: "non-empty, ends with ?"
+      severity: CRITICAL
+
+    - field: "optics.dimensions"
+      rule: ">= 2 dimensions"
+      severity: CRITICAL
+
+    - field: "optics.when_to_use"
+      rule: ">= 2 situations"
+      severity: CRITICAL
+
+    - field: "optics.what_it_reveals"
+      rule: "non-empty"
+      severity: CRITICAL
+
+    - field: "optics.what_it_hides"
+      rule: "non-empty (CRITICAL: every lens has blind spots)"
+      severity: CRITICAL
+
+    - field: "optics.application_prompt"
+      rule: "non-empty, contains at least one {placeholder}"
+      severity: CRITICAL
+
+    - field: "optics.perspective_shift"
+      rule: "non-empty"
+      severity: CRITICAL
+
+    - field: "content.examples"
+      rule: ">= 1 example"
+      severity: CRITICAL
+
+    - field: "content.anti_patterns"
+      rule: ">= 1 anti-pattern"
+      severity: CRITICAL
+
+    - field: "metadata.confidence"
+      rule: ">= 0.6 (threshold minimo)"
+      severity: CRITICAL
+
+    - field: "metadata.provenance.artifact_id"
+      rule: "non-empty, traceable to source (L01, L07)"
+      severity: CRITICAL
+
+  scoring:
+    critical_failures: "Any CRITICAL check fails -> FAIL"
+    warning_failures: "3+ WARNING checks fail -> PARTIAL"
+    pass_criteria: "All CRITICAL pass + < 3 WARNING fails -> PASS"
+
+  actions:
+    PASS:
+      - "Set lifecycle_state = active"
+      - "Update registry"
+      - "Return success to export-maestro"
+    FAIL:
+      - "Set lifecycle_state = draft"
+      - "Report failures"
+      - "Regenerate OR abort"
+    PARTIAL:
+      - "Set lifecycle_state = draft"
+      - "Flag for manual review"
+      - "Report warnings"
+
+# ============================================
+# EXAMPLE: Lens Completa
+# ============================================
+example:
+  lens:
+    id: "LENS-MDL-strategy-20260203-001"
+    type: "mental-model"
+    domain: "strategy"
+    version: "1.0.0"
+
+    core:
+      name: "Cynefin Framework"
+      one_liner: "Classifique problemas por complexidade para escolher a abordagem correta"
+      source: "Dave Snowden (Cognitive Edge)"
+      central_question: "Que tipo de problema e este e qual abordagem e adequada?"
+
+    optics:
+      dimensions:
+        - name: "Complexity Domain"
+          description: "Classifica o problema em um dos 5 dominios"
+          spectrum: "Simple -> Complicated -> Complex -> Chaotic -> Disorder"
+        - name: "Cause-Effect Relationship"
+          description: "Quao previsivel e a relacao causa-efeito"
+          spectrum: "Obvious -> Discoverable -> Emergent -> Absent"
+
+      when_to_use:
+        - "Quando enfrentar um problema que nao responde a abordagens tradicionais"
+        - "Quando precisar decidir entre planejar vs experimentar"
+        - "Quando equipe discorda sobre a melhor estrategia de abordagem"
+        - "Quando novo lider assume contexto desconhecido"
+
+      what_it_reveals: "Que problemas diferentes exigem abordagens fundamentalmente diferentes - best practice funciona em Simple, mas falha catastroficamente em Complex"
+      what_it_hides: "Nao captura transicoes entre dominios nem dinamica temporal - um problema pode migrar de Complex para Complicated com o tempo"
+
+      complements: []
+      application_prompt: "Analise {X} atraves do framework Cynefin: este problema e Simple, Complicated, Complex ou Chaotic? Qual relacao causa-efeito existe? Que abordagem (sense-categorize-respond, sense-analyze-respond, probe-sense-respond, act-sense-respond) e adequada?"
+      perspective_shift: "De 'qual e o melhor plano?' para 'qual TIPO de problema e este e qual classe de abordagem ele exige?'"
+
+    injection:
+      trigger: "Quando analisar problemas estrategicos ou decidir abordagem de gestao"
+      context_required: ["problema ou situacao a analisar", "stakeholders envolvidos", "historico de tentativas anteriores"]
+      activation_mode: "suggest"
+      depends_on: []
+      priority: 8
+      complementary_with: []
+
+    content:
+      framework_description: |
+        O Cynefin Framework classifica problemas em 5 dominios baseados na relacao causa-efeito:
+
+        SIMPLE: Causa-efeito obvio. Best practice existe.
+        - Abordagem: Sense -> Categorize -> Respond
+        - Risco: Complacencia (nao e tao simples quanto parece)
+
+        COMPLICATED: Causa-efeito existe mas requer analise expert.
+        - Abordagem: Sense -> Analyze -> Respond
+        - Risco: Analysis paralysis
+
+        COMPLEX: Causa-efeito so visivel em retrospecto. Emergente.
+        - Abordagem: Probe -> Sense -> Respond (experimentos)
+        - Risco: Tentar planejar o imprevisivel
+
+        CHAOTIC: Sem relacao causa-efeito perceptivel. Crise.
+        - Abordagem: Act -> Sense -> Respond (estabilizar primeiro)
+        - Risco: Inacao esperando dados
+
+        DISORDER: Nao sabe em qual dominio esta.
+        - Abordagem: Decomponha ate classificar cada parte
+
+      dimension_details:
+        - dimension: "Complexity Domain"
+          explanation: "Observe o padrao de feedback do sistema. Respostas previsiveis = Simple/Complicated. Respostas imprevisiveis = Complex/Chaotic."
+          examples:
+            - context: "Implementar processo de onboarding padrao"
+              analysis: "Simple - passos conhecidos, resultado previsivel"
+            - context: "Entrar em novo mercado com produto inovador"
+              analysis: "Complex - muitas variaveis interconectadas, resultado emergente"
+
+      examples:
+        - situation: "Startup decidindo estrategia de go-to-market"
+          lens_applied: "Cynefin classifica como Complex - mercado emergente, sem dados historicos. Abordagem: probe (MVP) -> sense (metricas) -> respond (pivotar ou escalar)"
+          insight_gained: "Parar de buscar 'o plano perfeito' e comecar com experimentos pequenos e baratos"
+
+        - situation: "Equipe de TI lidando com incidente de producao"
+          lens_applied: "Cynefin classifica como Chaotic - sistema instavel, sem tempo para analise. Abordagem: act (stabilizar) -> sense (diagnosticar) -> respond (fix permanente)"
+          insight_gained: "Priorizar estabilizacao sobre root cause analysis durante a crise"
+
+      anti_patterns:
+        - "Tratar todos os problemas como Complicated (tentando planejar o imprevisivel)"
+        - "Pular analise em problemas Simple por serem 'faceis' (complacencia)"
+        - "Ficar paralisado em Disorder sem decompor o problema"
+        - "Aplicar best practice (Simple) em contextos Complex (receita para desastre)"
+
+      output_transform: |
+        ANTES (pensamento convencional):
+        "Precisamos de um plano detalhado para resolver isso"
+
+        DEPOIS (com Cynefin lens):
+        "Primeiro: que TIPO de problema e esse? Se Complex, nao preciso de plano - preciso de experimentos. Se Complicated, preciso de especialista. Se Chaotic, preciso agir AGORA."
+
+    lifecycle:
+      state: "active"
+      created_at: "2026-02-03T16:00:00Z"
+
+    metadata:
+      confidence: 0.90
+      last_validated: "2026-02-03"
+      used_by_agents: ["refinery-maestro", "evolution-architect"]
+      provenance:
+        original_source: "Cynefin Framework - Dave Snowden (Cognitive Edge)"
+        artifact_id: "INS-20260203-001"
+        extraction_id: "EXT-20260203-001"
+      usage_stats:
+        times_applied: 0
+        insights_generated: 0
+        last_used: null
+
+# ============================================
+# STORAGE STRUCTURE
+# ============================================
+storage:
+  root: "33-lenses/"
+  structure: |
+    33-lenses/
+    ├── strategy/
+    │   ├── LENS-MDL-cynefin-001.yaml
+    │   └── LENS-AFW-porters-five-001.yaml
+    ├── thinking/
+    │   ├── LENS-MDL-mental-models-lattice-001.yaml
+    │   └── LENS-RSN-first-principles-001.yaml
+    ├── analysis/
+    │   ├── LENS-AFW-mece-001.yaml
+    │   └── LENS-AFW-jtbd-001.yaml
+    ├── pkm/
+    │   └── LENS-PER-zettelkasten-thinking-001.yaml
+    ├── _native/                # Dual-output .md files
+    │   └── LENS-MDL-cynefin-001.md
+    └── _registry.yaml          # Index de todas as lenses
+
+  filename_pattern: "LENS-{TYPE_CODE}-{slug}-SEQ.yaml"
+  type_codes:
+    mental-model: "MDL"
+    analytical-framework: "AFW"
+    reasoning-tool: "RSN"
+    perspective: "PER"

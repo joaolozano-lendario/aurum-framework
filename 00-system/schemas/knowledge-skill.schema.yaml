@@ -1,0 +1,289 @@
+# ============================================
+# KNOWLEDGE SKILL SCHEMA v1.0.0
+# ============================================
+# Extends: base-export-schema.yaml
+# Skills = executable knowledge derived from MTH-* (methodologies) and PAT-* (patterns)
+# Created: PRD-008 Intelligence Export Engine
+
+schema:
+  name: "Knowledge Skill"
+  version: "1.0.0"
+  description: "Unidade executavel de conhecimento derivada de metodologias e padroes"
+  extends: "base-export-schema.yaml"
+
+  disambiguation: |
+    NOTA: "SKILL" como formato de exportacao e DISTINTO de Claude Code "skills" (slash commands).
+    - Claude Code skill = .claude/commands/*.md (instrucao de execucao para Claude)
+    - AURUM SKILL = 31-skills/SKILL-*.yaml (capsula de conhecimento executavel)
+    Ambos usam "skill" mas em namespaces e contextos diferentes.
+
+# ============================================
+# SKILL IDENTIFICATION
+# ============================================
+skill:
+  # Inherits from base: identification, core, injection, lifecycle, metadata
+
+  id:
+    pattern: "SKILL-{TYPE}-{DOMAIN}-YYYYMMDD-SEQ"
+    examples:
+      - "SKILL-WRK-productivity-20260203-001"
+      - "SKILL-PRC-marketing-20260203-001"
+      - "SKILL-CKL-pkm-20260203-001"
+    required: true
+
+  type:
+    enum: ["workflow", "procedure", "checklist", "automation"]
+    descriptions:
+      workflow: "Processo multi-step com pontos de decisao (100-200 linhas)"
+      procedure: "Sequencia linear de passos (50-100 linhas)"
+      checklist: "Lista de verificacao (30-60 linhas)"
+      automation: "Rotina scriptavel (50-150 linhas)"
+    required: true
+
+  # ─── SKILL-SPECIFIC: EXECUTION ───
+  execution:
+    preconditions:
+      description: "O que deve ser verdade antes de executar"
+      type: "array"
+      min_items: 1
+      required: true
+      example:
+        - "Tem acesso ao documento fonte"
+        - "Audiencia-alvo definida"
+
+    steps:
+      description: "Passos ordenados de execucao"
+      type: "array"
+      min_items: 3
+      required: true
+      structure:
+        step_number: "integer"
+        action: "string - acao imperativa"
+        detail: "string - detalhamento opcional"
+        decision_point: "boolean - se ha decisao aqui"
+        alternatives: "array - caminhos alternativos se decision_point"
+
+    postconditions:
+      description: "O que deve ser verdade apos executar"
+      type: "array"
+      min_items: 1
+      required: true
+      example:
+        - "Documento final revisado e aprovado"
+        - "Metricas de sucesso definidas"
+
+    rollback:
+      description: "Como desfazer ou recuperar se interrompido"
+      type: "string"
+      required: true
+      example: "Reverter ao draft anterior salvo em backup/"
+
+    estimated_duration:
+      description: "Estimativa legivel de duracao"
+      type: "string"
+      required: false
+      example: "15-30 minutos"
+
+    inputs:
+      description: "Inputs necessarios para execucao"
+      type: "array"
+      min_items: 1
+      required: true
+      structure:
+        name: "string"
+        type: "string"
+        required: "boolean"
+
+    outputs:
+      description: "Outputs esperados apos execucao"
+      type: "array"
+      min_items: 1
+      required: true
+      structure:
+        name: "string"
+        type: "string"
+        location: "string - onde fica o output"
+
+  # ─── CONTENT (extends base) ───
+  content:
+    essence:
+      description: "Descricao do que a skill faz e por que funciona"
+      type: "multiline string"
+      required: true
+
+    examples:
+      description: "Exemplos de execucao completa"
+      type: "array"
+      min_items: 1
+      required: true
+      structure:
+        scenario: "Contexto do exemplo"
+        execution: "Como os passos foram aplicados"
+        result: "Resultado obtido"
+
+    anti_patterns:
+      description: "Erros comuns na execucao"
+      type: "array"
+      min_items: 1
+      required: true
+
+    variants:
+      description: "Variacoes da skill para diferentes contextos"
+      type: "array"
+      required: false
+
+  # ─── SOURCE MAPPING ───
+  source_mapping:
+    primary_sources: ["MTH-*"]
+    secondary_sources: ["PAT-*"]
+    transform_rule: "Extrair passos executaveis de metodologia descritiva"
+
+# ============================================
+# QUALITY GATE: SC_SKILL_001
+# ============================================
+quality_gate:
+  name: "SC_SKILL_001"
+  extends: "base_requirements"
+  requirements:
+    - field: "core.one_liner"
+      rule: "max 140 characters"
+    - field: "execution.steps"
+      rule: ">= 3 steps"
+    - field: "execution.preconditions"
+      rule: ">= 1 precondition"
+    - field: "execution.postconditions"
+      rule: ">= 1 postcondition"
+    - field: "execution.rollback"
+      rule: "non-empty"
+    - field: "execution.inputs"
+      rule: ">= 1 input"
+    - field: "execution.outputs"
+      rule: ">= 1 output"
+    - field: "content.examples"
+      rule: ">= 1 example"
+    - field: "content.anti_patterns"
+      rule: ">= 1 anti-pattern"
+    - field: "metadata.confidence"
+      rule: ">= 0.6"
+
+# ============================================
+# STORAGE
+# ============================================
+storage:
+  root: "31-skills/"
+  filename_pattern: "SKILL-{TYPE}-{slug}-SEQ.yaml"
+  structure: |
+    31-skills/
+    +-- productivity/
+    |   +-- SKILL-WRK-deep-work-session-001.yaml
+    |   +-- SKILL-PRC-weekly-review-001.yaml
+    +-- marketing/
+    |   +-- SKILL-WRK-funnel-audit-001.yaml
+    +-- pkm/
+    |   +-- SKILL-CKL-zettelkasten-capture-001.yaml
+    +-- _registry.yaml
+
+# ============================================
+# EXAMPLE: Skill Completa
+# ============================================
+example:
+  skill:
+    id: "SKILL-WRK-productivity-20260203-001"
+    type: "workflow"
+    domain: "productivity"
+    version: "1.0.0"
+
+    core:
+      name: "Deep Work Session Protocol"
+      one_liner: "Protocolo de 90 minutos para trabalho profundo com setup, execucao e cooldown"
+      source: "MTH-20260128-003"
+
+    injection:
+      trigger: "Quando iniciar sessao de trabalho focado ou resolver problema complexo"
+      context_required: ["tarefa definida", "ambiente controlavel", "bloco de tempo disponivel"]
+      activation_mode: "suggest"
+      priority: 8
+
+    execution:
+      preconditions:
+        - "Bloco de 90+ minutos livre"
+        - "Tarefa principal definida e especifica"
+        - "Notificacoes desligadas"
+      steps:
+        - step_number: 1
+          action: "Setup (5 min): Definir objetivo unico da sessao"
+          detail: "Escrever em uma frase o que sera entregue"
+          decision_point: false
+        - step_number: 2
+          action: "Warmup (10 min): Revisar material relacionado"
+          detail: "Ler notas, codigo, ou contexto necessario"
+          decision_point: false
+        - step_number: 3
+          action: "Deep Work (60 min): Execucao focada sem interrupcoes"
+          detail: "Trabalhar apenas na tarefa definida"
+          decision_point: true
+          alternatives: ["Se bloqueado: anotar bloqueio e tentar abordagem alternativa"]
+        - step_number: 4
+          action: "Capture (10 min): Documentar decisoes e progresso"
+          detail: "Anotar o que foi feito, decisoes tomadas, proximos passos"
+          decision_point: false
+        - step_number: 5
+          action: "Cooldown (5 min): Descanso ativo"
+          detail: "Caminhar, alongar, beber agua"
+          decision_point: false
+      postconditions:
+        - "Objetivo da sessao atingido ou progresso documentado"
+        - "Notas de decisao capturadas"
+        - "Proximos passos claros"
+      rollback: "Se interrompido: salvar estado atual, anotar ponto de retomada"
+      estimated_duration: "90 minutos"
+      inputs:
+        - name: "tarefa"
+          type: "string"
+          required: true
+        - name: "materiais_referencia"
+          type: "array"
+          required: false
+      outputs:
+        - name: "entrega_sessao"
+          type: "artifact"
+          location: "depende da tarefa"
+        - name: "notas_decisao"
+          type: "markdown"
+          location: "00-inbox/"
+
+    content:
+      essence: |
+        O protocolo Deep Work combina as descobertas de Cal Newport
+        sobre trabalho profundo com a tecnica de timeboxing para criar
+        sessoes estruturadas de foco maximo. A chave e a preparacao
+        (setup + warmup) que reduz a inercia cognitiva, e o capture
+        que preserva as decisoes tomadas durante o flow state.
+
+      examples:
+        - scenario: "Escrever artigo tecnico sobre RAG"
+          execution: "Setup: 'Entregar draft de 2000 palavras sobre RAG patterns'. Warmup: reler papers salvos. Deep Work: escrita focada. Capture: anotar gaps e fontes pendentes."
+          result: "Draft completo de 2200 palavras, 3 gaps identificados para proxima sessao"
+
+      anti_patterns:
+        - "Pular o setup (comecar sem objetivo claro = dispersao)"
+        - "Multitasking durante Deep Work (qualquer interrupcao reinicia o cycle)"
+        - "Ignorar o capture (decisoes se perdem, proxima sessao perde contexto)"
+        - "Sessoes de mais de 2h sem pausa (retornos decrescentes apos 90min)"
+
+    lifecycle:
+      state: "active"
+      created_at: "2026-02-03T10:00:00Z"
+      updated_at: null
+
+    metadata:
+      confidence: 0.85
+      last_validated: "2026-02-03"
+      used_by_agents: []
+      provenance:
+        original_source: "Deep Work - Cal Newport + Time Blocking Method"
+        artifact_id: "MTH-20260128-003"
+        extraction_id: "EXT-20260128-001"
+      usage_stats:
+        times_injected: 0
+        last_used: null

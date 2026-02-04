@@ -1,0 +1,232 @@
+# ============================================
+# NATIVE OUTPUT TEMPLATES v1.0.0 (PRD-009)
+# ============================================
+# Registry and rules for native .md rendering of YAML exports
+# Referenced by: format-renderer, export-maestro, package command
+# Created: PRD-009 Native Intelligence Distribution Engine
+
+native_output_templates:
+  version: "1.0.0"
+  created: "2026-02-03"
+  prd: "PRD-009"
+
+  # ============================================
+  # TEMPLATE REGISTRY
+  # ============================================
+  templates:
+    pill:
+      template_file: "70-templates/tpl-pill-native.md"
+      output_dir: "30-pills/_native/"
+      naming: "{pill_id}.md"
+      max_lines: 30
+      audience:
+        human: "Quick reference card - scan in 30 seconds"
+        agent: "Injectable prompt fragment for knowledge injection"
+      sections:
+        required:
+          - "frontmatter"
+          - "title_with_one_liner"
+          - "core_essence"
+          - "triggers"
+          - "source_attribution"
+        optional:
+          - "example"
+          - "connections"
+      field_mapping:
+        pill_id: "frontmatter.pill_id"
+        source: "frontmatter.source_artifact"
+        domain: "frontmatter.domain"
+        confidence: "frontmatter.confidence"
+        one_liner: "content.one_liner"
+        core_essence: "content.core_essence (max 3 sentences)"
+        triggers: "content.triggers (max 5 bullets)"
+        example: "content.example (max 3 lines)"
+      constraints:
+        - "NEVER exceed 30 lines total"
+        - "NEVER add content not in source YAML"
+        - "One-liner must be single sentence"
+        - "Core essence max 3 sentences"
+        - "Triggers max 5 bullets"
+
+    lens:
+      template_file: "70-templates/tpl-lens-native.md"
+      output_dir: "33-lenses/_native/"
+      naming: "{lens_id}.md"
+      max_lines: 60
+      audience:
+        human: "Reasoning framework - apply to any situation"
+        agent: "Analytical prompt for structured thinking"
+      sections:
+        required:
+          - "frontmatter"
+          - "title_with_central_question"
+          - "dimensions"
+          - "application_prompt"
+          - "what_it_reveals"
+          - "what_it_hides"
+          - "source_attribution"
+        optional:
+          - "perspective_shift"
+          - "complementary_lenses"
+          - "connections"
+      field_mapping:
+        lens_id: "frontmatter.lens_id"
+        lens_type: "frontmatter.lens_type"
+        source: "frontmatter.source_artifact"
+        domain: "frontmatter.domain"
+        confidence: "frontmatter.confidence"
+        central_question: "content.central_question"
+        dimensions: "content.dimensions[] (name + description + questions)"
+        application_prompt: "content.application_prompt"
+        perspective_shift: "content.perspective_shift"
+        what_it_reveals: "content.what_it_reveals (3-5 bullets)"
+        what_it_hides: "content.what_it_hides (2-3 bullets)"
+        complementary: "content.complementary_lenses[]"
+      constraints:
+        - "NEVER exceed 60 lines total"
+        - "NEVER add content not in source YAML"
+        - "Dimensions must have questions (actionable)"
+        - "what_it_hides is MANDATORY (intellectual honesty)"
+        - "Application prompt must be usable as standalone"
+
+    skill:
+      template_file: "70-templates/tpl-skill-native.md"
+      output_dir_human: "31-skills/_native/"
+      output_dir_agent: ".claude/commands/AURUM/skills/"
+      naming_human: "{skill_id}.md"
+      naming_agent: "skill-{slug}-{seq}.md"
+      dual_output: true  # THE CROWN JEWEL
+      max_lines: null  # No hard limit, steps define length
+      audience:
+        human: "Executable playbook - follow step by step"
+        agent: "Claude Code slash command - EXECUTE directly"
+      sections_human:
+        required:
+          - "frontmatter"
+          - "title_with_description"
+          - "prerequisites"
+          - "numbered_steps_with_checkboxes"
+          - "expected_output"
+          - "source_attribution"
+        optional:
+          - "rollback"
+          - "variations"
+          - "connections"
+      sections_agent:
+        required:
+          - "command_header"
+          - "execution_instructions"
+          - "steps_with_execute_prefix"
+          - "output_format"
+        optional:
+          - "error_handling"
+      field_mapping:
+        skill_id: "frontmatter.skill_id"
+        slug: "derived from skill name (kebab-case)"
+        source: "frontmatter.source_artifact"
+        domain: "frontmatter.domain"
+        confidence: "frontmatter.confidence"
+        steps: "content.steps[] (numbered, with EXECUTE: prefix for agent)"
+        prerequisites: "content.prerequisites[]"
+        expected_output: "content.expected_output"
+        rollback: "content.rollback_steps[]"
+      constraints:
+        - "Every step in agent version MUST start with 'EXECUTE:'"
+        - "Human version uses checkboxes [ ] for each step"
+        - "Agent version follows AURUM LIVE command pattern"
+        - "Steps must be executable, not theoretical"
+        - "Slug derived from skill name, not artifact ID"
+
+    asteroid:
+      template_file: "70-templates/tpl-asteroid-native.md"
+      output_dir: "32-asteroids/_native/"
+      naming: "{asteroid_id}.md"
+      max_lines: 20
+      audience:
+        human: "Content creation brief - use for next post/video"
+        agent: "Content generation prompt seed"
+      sections:
+        required:
+          - "frontmatter"
+          - "hook"
+          - "payload"
+          - "source_attribution"
+        optional:
+          - "effect"
+          - "shelf_life"
+          - "connections"
+      field_mapping:
+        asteroid_id: "frontmatter.asteroid_id"
+        asteroid_type: "frontmatter.asteroid_type"
+        source: "frontmatter.source_artifact"
+        domain: "frontmatter.domain"
+        confidence: "frontmatter.confidence"
+        hook: "content.hook (single compelling line)"
+        payload: "content.payload (max 500 chars)"
+        effect: "content.effect (expected audience reaction)"
+        shelf_life: "content.shelf_life (evergreen/timely/seasonal)"
+      constraints:
+        - "NEVER exceed 20 lines total"
+        - "NEVER add content not in source YAML"
+        - "Hook must be a single compelling line"
+        - "Payload max 500 characters"
+        - "Must be usable as content brief immediately"
+
+  # ============================================
+  # RENDERING RULES (GLOBAL)
+  # ============================================
+  rendering_rules:
+    fidelity:
+      rule: "L01 - format-renderer NEVER adds content not present in source YAML"
+      violation: "VETO - reject native output, flag for review"
+
+    formatting:
+      language: "pt-BR"  # Inherit from config.yaml output.language
+      frontmatter: true
+      wiki_links: true
+      tags_language: "en"
+
+    validation:
+      gate: "GN0"
+      checks:
+        GN0_CHK_01: "File written successfully"
+        GN0_CHK_02: "Frontmatter YAML valid"
+        GN0_CHK_03: "All required sections present"
+        GN0_CHK_04: "No placeholder {…} remaining"
+        GN0_CHK_05: "Source attribution present"
+        GN0_CHK_06: "Line count within max_lines"
+        GN0_CHK_07: "Content matches source YAML (fidelity)"
+        GN0_CHK_08: "(SKILL) EXECUTE: prefix on all agent steps"
+        GN0_CHK_09: "(LENS) what_it_hides section present"
+        GN0_CHK_10: "(SKILL) Slash command file created"
+      retry_max: 2
+      auto_fix: true
+
+    handoffs:
+      input: "HO-tf-fr (transformers -> format-renderer)"
+      output: "HO-fr-em (format-renderer -> export-maestro)"
+      pattern: "fan-in from 4 transformers, fan-out back to maestro"
+
+  # ============================================
+  # DUAL OUTPUT MATRIX
+  # ============================================
+  dual_output_matrix:
+    description: "Every export produces YAML (machine) + Native .md (human/agent)"
+    formats:
+      pill:
+        yaml: "30-pills/{domain}/{pill_id}.yaml"
+        native: "30-pills/_native/{pill_id}.md"
+        dual: false  # Single native output
+      lens:
+        yaml: "33-lenses/{domain}/{lens_id}.yaml"
+        native: "33-lenses/_native/{lens_id}.md"
+        dual: false  # Single native output
+      skill:
+        yaml: "31-skills/{domain}/{skill_id}.yaml"
+        native_human: "31-skills/_native/{skill_id}.md"
+        native_agent: ".claude/commands/AURUM/skills/skill-{slug}-{seq}.md"
+        dual: true  # THE CROWN JEWEL - two native outputs
+      asteroid:
+        yaml: "32-asteroids/{domain}/{asteroid_id}.yaml"
+        native: "32-asteroids/_native/{asteroid_id}.md"
+        dual: false  # Single native output

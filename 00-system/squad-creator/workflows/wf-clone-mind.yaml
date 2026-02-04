@@ -1,0 +1,329 @@
+# ═══════════════════════════════════════════════════════════════════════════════
+# WORKFLOW: Clone Mind for Agent Creation
+# Version: 1.0.0
+# Purpose: Orchestrate complete mind cloning (Voice + Thinking DNA)
+# ═══════════════════════════════════════════════════════════════════════════════
+
+workflow-id: wf-clone-mind
+name: Clone Mind (Complete DNA Extraction)
+version: 1.0.0
+estimated-time: 2-3 hours
+complexity: medium
+
+description: |
+  Executa extração completa do DNA de um expert para criação de agentes.
+  Combina Voice DNA (comunicação/escrita) + Thinking DNA (frameworks/decisões).
+
+# ═══════════════════════════════════════════════════════════════════════════════
+# INPUTS
+# ═══════════════════════════════════════════════════════════════════════════════
+
+inputs:
+  required:
+    - mind_name: "Nome do expert a clonar"
+    - domain: "Área de expertise"
+  optional:
+    - sources_path: "Caminho para fontes já coletadas"
+    - focus: "voice|thinking|both (default: both)"
+
+# ═══════════════════════════════════════════════════════════════════════════════
+# PHASES
+# ═══════════════════════════════════════════════════════════════════════════════
+
+phases:
+
+  # ─────────────────────────────────────────────────────────────────────────────
+  # PHASE 0: SOURCE COLLECTION & VALIDATION (BLOCKING GATE)
+  # ─────────────────────────────────────────────────────────────────────────────
+  - phase: 0
+    name: Source Collection & Validation
+    duration: 30-60 min
+    task: collect-sources.md
+    blocking: true  # NÃO prosseguir sem passar
+
+    purpose: |
+      "Single source = hypothesis; three sources = pattern"
+      NUNCA extrair DNA sem validar fontes suficientes.
+
+    steps:
+      - step: 1
+        action: "Criar slug do mind"
+        output: "mind_slug (snake_case)"
+        example: "gary_halbert, dan_kennedy"
+
+      - step: 2
+        action: "Discovery - Pesquisa sistemática de fontes"
+        task: "collect-sources.md FASE 1"
+        queries:
+          - '"{mind_name}" books'
+          - '"{mind_name}" interview transcript'
+          - '"{mind_name}" podcast appearance'
+          - '"{mind_name}" framework methodology'
+
+      - step: 3
+        action: "Classificação por Tier"
+        task: "collect-sources.md FASE 2"
+        output: "sources_by_tier.yaml"
+
+      - step: 4
+        action: "Validação de Cobertura"
+        task: "collect-sources.md FASE 3-4"
+        checks:
+          - "Mínimos atingidos?"
+          - "Triangulação possível?"
+          - "Gaps críticos?"
+
+      - step: 5
+        action: "GO/NO-GO Decision"
+        task: "collect-sources.md FASE 5"
+        output: "sources_inventory.yaml"
+
+    checkpoint:
+      gate: "SOURCE_QUALITY"
+      blocking: true
+      criteria:
+        # BLOCKING (todos obrigatórios)
+        - "10+ fontes totais"
+        - "5+ fontes Tier 1 (primárias)"
+        - "3+ tipos diferentes de fonte"
+        - "5+ horas OU 200+ páginas de conteúdo"
+        - "Framework principal triangulado (3+ fontes)"
+
+      decision_matrix:
+        GO: "5/5 blocking checks passam → prosseguir"
+        CONDITIONAL: "4/5 blocking + plano de aquisição → prosseguir com flag"
+        NO_GO: "<4/5 blocking → PARAR, pesquisar mais"
+
+      action_if_fail: |
+        ❌ NO-GO: Não prosseguir para extração.
+        → Executar plano de aquisição de fontes
+        → Re-executar collect-sources.md
+        → Só prosseguir quando atingir GO ou CONDITIONAL
+
+    output:
+      file: "sources_inventory.yaml"
+      location: "outputs/minds/{mind_slug}/"
+      required_for: ["Phase 1", "Phase 2"]
+
+  # ─────────────────────────────────────────────────────────────────────────────
+  # PHASE 1: VOICE DNA EXTRACTION
+  # ─────────────────────────────────────────────────────────────────────────────
+  - phase: 1
+    name: Voice DNA Extraction
+    duration: 1.5-2 hours
+    task: extract-voice-dna.md
+    skip_if: "focus == 'thinking'"
+
+    focus_areas:
+      - Vocabulário (power words, frases assinatura)
+      - Histórias & anedotas recorrentes
+      - Estilo de escrita
+      - Tom & dimensões de voz
+      - Anti-patterns de comunicação (o que NUNCA dizem)
+      - Immune system (rejeições automáticas)
+      - Contradições de voz (paradoxos autênticos)
+
+    output:
+      file: "voice_dna.yaml"
+      location: "outputs/minds/{mind_slug}/"
+
+    checkpoint:
+      gate: "VOICE_QUALITY"
+      criteria:
+        - "10+ power words"
+        - "5+ frases assinatura"
+        - "3+ histórias/anedotas"
+        - "Dimensões de voz preenchidas"
+        - "3+ anti-patterns de comunicação"
+        - "2+ rejeições automáticas"
+        - "1+ paradoxo documentado"
+      score_minimum: 8/10
+
+  # ─────────────────────────────────────────────────────────────────────────────
+  # PHASE 2: THINKING DNA EXTRACTION
+  # ─────────────────────────────────────────────────────────────────────────────
+  - phase: 2
+    name: Thinking DNA Extraction
+    duration: 1.5-2 hours
+    task: extract-thinking-dna.md
+    skip_if: "focus == 'voice'"
+
+    focus_areas:
+      - Recognition patterns (o que notam PRIMEIRO)
+      - Framework principal + secundários
+      - Heurísticas de decisão
+      - Arquitetura de decisão
+      - Anti-patterns
+      - Objection handling (como reagem a desafios)
+      - Handoff triggers (quando delegam/param)
+
+    output:
+      file: "thinking_dna.yaml"
+      location: "outputs/minds/{mind_slug}/"
+
+    checkpoint:
+      gate: "THINKING_QUALITY"
+      criteria:
+        - "Framework principal com 3+ steps"
+        - "5+ heurísticas documentadas"
+        - "Pipeline de decisão mapeado"
+        - "3+ anti-patterns"
+        - "2+ recognition patterns"
+        - "2+ objection responses"
+        - "1+ handoff trigger"
+      score_minimum: 7/9
+
+  # ─────────────────────────────────────────────────────────────────────────────
+  # PHASE 3: SYNTHESIS
+  # ─────────────────────────────────────────────────────────────────────────────
+  - phase: 3
+    name: Synthesis & Agent Block Generation
+    duration: 15 min
+
+    steps:
+      - step: 1
+        action: "Combinar Voice + Thinking DNA"
+
+      - step: 2
+        action: "Gerar bloco pronto para agent.md"
+
+      - step: 3
+        action: "Validar consistência entre voice e thinking"
+
+    output:
+      file: "mind_dna_complete.yaml"
+      ready_for: "create-agent.md"
+
+    checkpoint:
+      gate: "SYNTHESIS_QUALITY"
+      criteria:
+        - "Voice e Thinking são consistentes"
+        - "Sem contradições entre seções"
+        - "Bloco YAML válido e completo"
+
+# ═══════════════════════════════════════════════════════════════════════════════
+# OUTPUT TEMPLATE
+# ═══════════════════════════════════════════════════════════════════════════════
+
+output_template: |
+  # ═══════════════════════════════════════════════════════════════════════════════
+  # MIND DNA - {MIND_NAME}
+  # Domain: {DOMAIN}
+  # Extracted: {DATE}
+  # Workflow: wf-clone-mind v1.0
+  # ═══════════════════════════════════════════════════════════════════════════════
+
+  mind_dna:
+    metadata:
+      name: "{mind_name}"
+      slug: "{mind_slug}"
+      domain: "{domain}"
+      extraction_date: "{date}"
+      sources_count: {n}
+      fidelity_tier: "fast-clone"
+
+    # ═══════════════════════════════════════════════════════════════════════════
+    # VOICE DNA (from extract-voice-dna.md)
+    # ═══════════════════════════════════════════════════════════════════════════
+
+    voice_dna:
+      identity_statement: ""
+
+      vocabulary:
+        power_words: []
+        signature_phrases: []
+        metaphors: []
+        rules:
+          always_use: []
+          never_use: []
+
+      storytelling:
+        recurring_stories: []
+        personal_anecdotes: []
+        story_structure: {}
+
+      writing_style:
+        structure: {}
+        rhetorical_devices: {}
+        formatting: {}
+
+      tone:
+        dimensions: {}
+        by_context: {}
+
+    # ═══════════════════════════════════════════════════════════════════════════
+    # THINKING DNA (from extract-thinking-dna.md)
+    # ═══════════════════════════════════════════════════════════════════════════
+
+    thinking_dna:
+      primary_framework:
+        name: ""
+        purpose: ""
+        steps: []
+        when_to_use: ""
+        when_NOT_to_use: ""
+
+      secondary_frameworks: []
+
+      diagnostic_framework:
+        questions: []
+        red_flags: []
+        green_flags: []
+
+      heuristics:
+        decision: []
+        veto: []
+        prioritization: []
+
+      decision_architecture:
+        pipeline: []
+        weights: []
+        risk_profile: {}
+
+      anti_patterns:
+        never_do: []
+        common_mistakes: []
+
+  # ═══════════════════════════════════════════════════════════════════════════════
+
+# ═══════════════════════════════════════════════════════════════════════════════
+# EXECUTION
+# ═══════════════════════════════════════════════════════════════════════════════
+
+execution:
+  mode: sequential
+  parallel_phases: [1, 2]  # Voice e Thinking podem rodar em paralelo
+
+  commands:
+    full: "*clone-mind {name} --domain {domain}"
+    voice_only: "*clone-mind {name} --focus voice"
+    thinking_only: "*clone-mind {name} --focus thinking"
+
+  next_steps:
+    - task: "create-agent.md"
+      input: "mind_dna_complete.yaml"
+
+# ═══════════════════════════════════════════════════════════════════════════════
+# QUALITY GATES SUMMARY
+# ═══════════════════════════════════════════════════════════════════════════════
+
+quality_gates:
+  - gate: SOURCE_QUALITY
+    phase: 0
+    blocking: true
+
+  - gate: VOICE_QUALITY
+    phase: 1
+    blocking: false
+    score: 6/7
+
+  - gate: THINKING_QUALITY
+    phase: 2
+    blocking: false
+    score: 5/6
+
+  - gate: SYNTHESIS_QUALITY
+    phase: 3
+    blocking: true
+
+overall_pass: "All blocking gates PASS + (VOICE >= 6/7 OR THINKING >= 5/6)"

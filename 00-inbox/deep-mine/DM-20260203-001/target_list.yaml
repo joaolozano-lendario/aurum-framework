@@ -1,0 +1,208 @@
+# AURUM Deep Mine - Target List
+# Batch: DM-20260203-001
+# Generated: 2026-02-03T07:15:00Z
+# Phase: DM-P1-COMPLETE
+
+targets:
+  - id: "target-001"
+    type: "github_repo"
+    url: "anthropics/claude-code"
+    name: "Claude Code"
+    density_potential: 9
+    priority: 1
+    harvest_depth: "deep"
+    status: "DISCOVERED"
+    discovered_contents:
+      - README.md
+      - CHANGELOG.md
+      - LICENSE.md
+      - SECURITY.md
+      - examples/
+      - .claude/
+      - .claude-plugin
+      - scripts/
+      - plugins/
+    files_to_fetch:
+      - path: "README.md"
+        priority: 1
+      - path: "CHANGELOG.md"
+        priority: 2
+      - path: ".claude-plugin"
+        priority: 2
+      - path: "examples/"
+        priority: 1
+        note: "Fetch all .md files in examples"
+    notes: "Official Anthropic tool. Has examples folder and .claude config."
+
+  - id: "target-002"
+    type: "github_repo"
+    url: "glittercowboy/get-shit-done"
+    name: "Get Shit Done"
+    density_potential: 9
+    priority: 2
+    harvest_depth: "deep"
+    status: "DISCOVERED"
+    discovered_contents:
+      - README.md
+      - CHANGELOG.md
+      - CONTRIBUTING.md
+      - GSD-STYLE.md
+      - MAINTAINERS.md
+      - agents/
+      - commands/
+      - hooks/
+      - scripts/
+    files_to_fetch:
+      - path: "README.md"
+        priority: 1
+      - path: "GSD-STYLE.md"
+        priority: 1
+        note: "Style guide - HIGH VALUE"
+      - path: "agents/"
+        priority: 1
+        note: "Agent definitions - HIGH VALUE"
+      - path: "commands/"
+        priority: 2
+      - path: "hooks/"
+        priority: 2
+    notes: "Meta-prompting and context engineering gold. agents/ folder is key."
+
+  - id: "target-003"
+    type: "github_repo"
+    url: "openclaw/openclaw"
+    name: "OpenClaw"
+    density_potential: 10
+    priority: 3
+    harvest_depth: "deep"
+    status: "DISCOVERED"
+    discovered_contents:
+      - README.md
+      - AGENTS.md
+      - CLAUDE.md
+      - CHANGELOG.md
+      - CONTRIBUTING.md
+      - SECURITY.md
+      - docs/
+      - skills/
+      - src/
+      - packages/
+      - apps/
+      - extensions/
+      - .agent/
+      - .pi/
+    files_to_fetch:
+      - path: "AGENTS.md"
+        priority: 1
+        note: "CRITICAL - Agent architecture"
+      - path: "CLAUDE.md"
+        priority: 1
+        note: "CRITICAL - Claude integration patterns"
+      - path: "README.md"
+        priority: 1
+      - path: "docs.acp.md"
+        priority: 2
+      - path: "docs/"
+        priority: 2
+    notes: "Massive project 153k stars. AGENTS.md + CLAUDE.md are goldmine for agent patterns."
+
+  - id: "target-004"
+    type: "github_repo"
+    url: "SynkraAI/aios-core"
+    name: "AIOS Core"
+    density_potential: 7
+    priority: 4
+    harvest_depth: "standard"
+    status: "DISCOVERED"
+    discovered_contents:
+      - README.md
+      - CHANGELOG.md
+      - CONTRIBUTING.md
+      - CODE_OF_CONDUCT.md
+      - .aios-core/
+      - .aios/
+      - squads/
+      - docs/
+      - packages/
+      - apps/
+    files_to_fetch:
+      - path: "README.md"
+        priority: 1
+      - path: "squads/"
+        priority: 1
+        note: "Squad-based architecture - relevant to AURUM"
+      - path: "docs/"
+        priority: 2
+    notes: "Emerging framework. Squad-based organization similar to AURUM."
+
+  - id: "target-005"
+    type: "topic_search"
+    query: "Ralph Loop AI agent 2026"
+    density_potential: 8
+    priority: 5
+    harvest_depth: "standard"
+    status: "DISCOVERED"
+    discovered_urls:
+      - url: "https://dev.to/alexandergekov/2026-the-year-of-the-ralph-loop-agent-1gkj"
+        title: "2026 - The year of the Ralph Loop Agent"
+        priority: 1
+      - url: "https://github.com/snarktank/ralph"
+        title: "GitHub - snarktank/ralph"
+        priority: 1
+      - url: "https://medium.com/ai-artistry/ralph-loop-for-deep-agents-building-autonomous-ai-that-just-keeps-going-cb4da3a09b37"
+        title: "Ralph Loop for Deep Agents"
+        priority: 2
+      - url: "https://www.alibabacloud.com/blog/from-react-to-ralph-loop-a-continuous-iteration-paradigm-for-ai-agents_602799"
+        title: "From ReAct to Ralph Loop"
+        priority: 1
+      - url: "https://devinterrupted.substack.com/p/inventing-the-ralph-wiggum-loop-creator"
+        title: "Inventing the Ralph Wiggum Loop"
+        priority: 1
+    summary: |
+      Ralph Loop is an autonomous AI agent technique where an infinite loop repeatedly
+      feeds the same prompt to an AI coding agent. Progress persists via git history
+      and files, not context window. Core: "while :; do cat PROMPT.md | claude-code ; done"
+      Coined by Geoffrey Huntley. Addresses: premature exit, single prompt fragility,
+      context breakage. Now a Cursor plugin.
+    notes: "Highly relevant to AURUM - autonomous loop patterns for knowledge extraction."
+
+  - id: "target-006"
+    type: "topic_search"
+    query: "information architecture PKM second brain 2026"
+    density_potential: 8
+    priority: 6
+    harvest_depth: "standard"
+    status: "DISCOVERED"
+    discovered_urls:
+      - url: "https://affine.pro/blog/build-ai-second-brain"
+        title: "Build Your AI Second Brain 2026"
+        priority: 1
+      - url: "https://dl.acm.org/doi/10.1145/3688828.3699647"
+        title: "From PKM to Second Brain to Personal AI Companion"
+        priority: 1
+      - url: "https://radiantapp.com/blog/best-second-brain-apps"
+        title: "Second brain apps that will redefine thinking in 2026"
+        priority: 2
+      - url: "https://medium.com/@theo-james/second-brain-vs-pkms-what-are-the-differences-004b072ebd6d"
+        title: "Second Brain VS PKMS: What are the differences?"
+        priority: 1
+      - url: "https://www.knowledgeecology.me/building-a-second-brain-for-your-phd-a-researchers-guide-to-pkm/"
+        title: "Building a Second Brain for PhD"
+        priority: 2
+    summary: |
+      2026 AI Second Brain automates manual filing, moving to automated knowledge generation.
+      PKMS is the architecture behind Second Brain. Frameworks: CODE (Capture, Organize,
+      Distill, Express), PARA (Projects, Areas, Resources, Archives). Tools: Roam Research
+      popularized bi-directional links. Key insight: PKM emphasizes connections over storage.
+    notes: "Core to AURUM philosophy. Tiago Forte's CODE method directly relevant."
+
+discovery_summary:
+  total_targets: 6
+  github_repos: 4
+  topic_searches: 2
+  high_value_files:
+    - "openclaw/openclaw/AGENTS.md"
+    - "openclaw/openclaw/CLAUDE.md"
+    - "glittercowboy/get-shit-done/GSD-STYLE.md"
+    - "glittercowboy/get-shit-done/agents/"
+  estimated_artifacts: 40
+  phase_completed: "2026-02-03T07:15:00Z"

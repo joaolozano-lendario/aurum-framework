@@ -1,0 +1,360 @@
+# AURUM Handoff Protocol Specification
+# Standard for all inter-agent data transfers
+#
+# Used by: all agents, main workflow, contracts
+
+metadata:
+  system: "COGNITIVE REFINERY"
+  codename: "AURUM"
+  version: "2.0.0"
+  purpose: "Define standard handoff format between agents"
+
+# ============================================
+# HANDOFF FORMAT
+# ============================================
+handoff_schema:
+  description: "Every agent-to-agent transfer follows this format"
+
+  fields:
+    required:
+      id: "HO-{from}-{to}-{timestamp}"
+      from_agent: "Agent ID of sender"
+      to_agent: "Agent ID of receiver"
+      phase_transition: "P{n} to P{n+1}"
+      extraction_id: "EXT-YYYY-MM-DD-NNN"
+      timestamp: "ISO 8601"
+
+    payload:
+      artifacts: "Array of artifact objects or file paths"
+      metadata:
+        density_score: "integer 0-10"
+        content_type: "string"
+        lenses_active: "array of lens IDs"
+        quality_threshold: "premium | standard | triage"
+
+    quality_stamp:
+      gate_passed: "G{n} ID"
+      gate_result: "pass | conditional_pass | fail"
+      confidence_distribution:
+        high: "integer count"
+        medium: "integer count"
+        low: "integer count"
+      total_artifacts: "integer"
+
+    context:
+      source_slug: "string"
+      source_type: "string"
+      warnings: "array of warning strings"
+      notes: "free text context for receiving agent"
+
+# ============================================
+# HANDOFF MAP (Complete)
+# ============================================
+handoff_map:
+  description: "All agent-to-agent data flows in the system"
+
+  primary_pipeline:
+    - id: "HO-sd-rm"
+      from: "source-decoder"
+      to: "refinery-maestro"
+      phase: "P0 → P1"
+      data:
+        - "normalized.md (file path)"
+        - "density_score (integer)"
+        - "content_type (string)"
+        - "source_metadata (object: source, author, date, url, language)"
+        - "segment_count (integer)"
+        - "extraction_id (string)"
+      validation: "density_score is integer 0-10, content not empty, extraction_id set"
+
+    - id: "HO-rm-lenses"
+      from: "refinery-maestro"
+      to: "[methodology-distiller, framework-crystallizer, insight-miner, content-alchemist]"
+      phase: "P1 → P2"
+      parallel: true
+      tool: "Task"
+      data:
+        - "normalized.md (file path)"
+        - "decode-report.md (file path)"
+        - "routing_plan (object: lenses, threshold, parallel)"
+        - "extraction_id (string)"
+      validation: "decode-report exists, routing_plan has at least 1 lens"
+      condition: "Each lens only receives if included in routing_plan.lenses"
+
+    - id: "HO-lenses-kw"
+      from: "[methodology-distiller, framework-crystallizer, insight-miner, content-alchemist]"
+      to: "knowledge-weaver"
+      phase: "P2 → P3"
+      data:
+        - "artifacts[] (array of typed artifact objects)"
+        - "per_lens_metrics (object: yield, confidence_distribution)"
+        - "extraction_id (string)"
+      validation: "at least 1 artifact total, all artifacts have type and confidence"
+      aggregation: "Refinery Maestro collects all lens outputs before passing to Weaver"
+
+    - id: "HO-kw-ve"
+      from: "knowledge-weaver"
+      to: "vault-engineer"
+      phase: "P3 → P4"
+      data:
+        - "enriched_artifacts[] (artifacts with [[links]] added)"
+        - "connections[] (connection artifacts)"
+        - "gap_report (object)"
+        - "emergence_detected (boolean)"
+        - "extraction_id (string)"
+      validation: "each artifact has minimum 2 related links"
+
+    - id: "HO-ve-nm"
+      from: "vault-engineer"
+      to: "normalizer"
+      phase: "P4 → P4.5"
+      trigger: "automatic"
+      data:
+        - "created_files[] (file paths of new vault artifacts)"
+        - "updated_mocs[] (MOC paths updated)"
+        - "extraction_id (string)"
+      validation: "created_files is non-empty array"
+
+    - id: "HO-ve-rm"
+      from: "vault-engineer"
+      to: "refinery-maestro"
+      phase: "P4 → P5"
+      data:
+        - "vault_report (object: created, updated, issues)"
+        - "compliance_report (from normalizer, if available)"
+        - "extraction_id (string)"
+
+    - id: "HO-rm-lc"
+      from: "refinery-maestro"
+      to: "log-chronicler"
+      phase: "P5 → P5.5"
+      trigger: "automatic"
+      data:
+        - "yield_report (complete pipeline metrics)"
+        - "artifacts_created (count and list)"
+        - "gates_passed (array)"
+        - "errors (array)"
+        - "warnings (array)"
+        - "extraction_id (string)"
+        - "pipeline_duration (string)"
+
+    - id: "HO-rm-re"
+      from: "refinery-maestro"
+      to: "reflexion-engine"
+      phase: "P5 → P5.5"
+      trigger: "automatic"
+      data:
+        - "yield_report (same as log-chronicler)"
+        - "artifacts_created (with types and confidence)"
+        - "quality_metrics (confidence distribution, connections, emergence)"
+        - "gap_report (from knowledge-weaver)"
+        - "extraction_id (string)"
+
+  meta_learning_pipeline:
+    - id: "HO-re-ea"
+      from: "reflexion-engine"
+      to: "evolution-architect"
+      phase: "Reflect → Evolve"
+      trigger: "when actionable learning detected"
+      data:
+        - "actionable_learnings[] (learning objects with evidence)"
+        - "detected_patterns[] (if any)"
+        - "system_state_snapshot (current agents, workflows, knowledge)"
+      validation: "at least 1 learning with actionable=true"
+
+  normalization_pipeline:
+    - id: "HO-nm-lc"
+      from: "normalizer"
+      to: "log-chronicler"
+      phase: "Post-normalization"
+      trigger: "automatic"
+      data:
+        - "compliance_report (scanned, violations, fixed, compliance%)"
+        - "operation_type: normalize"
+
+  deep_miner_pipeline:
+    description: "Handoffs for autonomous knowledge harvesting"
+
+    - id: "HO-dm-init"
+      from: "user"
+      to: "refinery-maestro"
+      phase: "DM-P0"
+      data:
+        - "manifest_path (file path)"
+        - "batch_id (string)"
+        - "run_mode (foreground | background)"
+      validation: "manifest exists, batch_id generated"
+
+    - id: "HO-ds-hc"
+      from: "discovery-scout"
+      to: "harvest-collector"
+      phase: "DM-P1 → DM-P2"
+      data:
+        - "target_list.yaml (file path)"
+        - "targets_count (integer)"
+        - "estimated_harvest_time (string)"
+        - "batch_id (string)"
+      validation: "targets_count > 0, target_list exists"
+
+    - id: "HO-hc-sd"
+      from: "harvest-collector"
+      to: "source-decoder"
+      phase: "DM-P2 → DM-P3"
+      data:
+        - "raw_content_dir (directory path)"
+        - "harvest_summary.yaml (file path)"
+        - "targets_harvested (integer)"
+        - "targets_failed (integer)"
+        - "batch_id (string)"
+      validation: "targets_harvested > 0, raw content exists"
+
+    - id: "HO-alpha-kw"
+      from: "alpha-squad (4 lenses)"
+      to: "knowledge-weaver"
+      phase: "DM-P3 → DM-P4"
+      data:
+        - "artifacts[] (array of created artifacts)"
+        - "per_source_count (object: source → count)"
+        - "batch_id (string)"
+      validation: "at least 1 artifact created"
+
+    - id: "HO-kw-report"
+      from: "knowledge-weaver"
+      to: "refinery-maestro"
+      phase: "DM-P4 → DM-P5"
+      data:
+        - "synthesis_path (SYN-{batch_id}.md file path)"
+        - "patterns_detected (integer)"
+        - "connections_created (integer)"
+        - "batch_id (string)"
+      validation: "synthesis file created"
+
+    - id: "HO-dm-complete"
+      from: "refinery-maestro"
+      to: "log-chronicler"
+      phase: "DM-P5 → Complete"
+      data:
+        - "mining_report_path (MINE-{batch_id}-REPORT.md)"
+        - "total_artifacts (integer)"
+        - "total_sources (integer)"
+        - "duration_minutes (integer)"
+        - "batch_id (string)"
+      validation: "mining report created"
+
+  # ============================================
+  # PACKAGING PIPELINE (PRD-008)
+  # ============================================
+  packaging_pipeline:
+    description: "Handoffs for intelligence export packaging"
+
+    - id: "HO-rm-em"
+      from: "refinery-maestro"
+      to: "export-maestro"
+      phase: "P5 → P6"
+      trigger: "opt-in post-hook OR manual /package command"
+      condition: "packaging.enabled == true AND packageable artifacts exist"
+      data:
+        - "extraction_id (string)"
+        - "artifacts_created (array of artifact IDs by type)"
+        - "packaging_mode (auto | manual | suggest, default: suggest)"
+      validation: "at least 1 artifact in list, extraction_id set"
+
+    - id: "HO-em-tf"
+      from: "export-maestro"
+      to: "[pill-forge | skill-smith | asteroid-belt]"
+      phase: "P6-ROUTE → P6-TRANSFORM"
+      parallel: true
+      tool: "Task"
+      pattern: "fan-out (1 -> many, parallel execution)"
+      data:
+        - "artifact_ids (array of artifact IDs for this transformer)"
+        - "target_format (pill | skill | asteroid)"
+        - "packaging_config (optional override defaults)"
+        - "schema_ref (path to relevant schema file)"
+      validation: "artifact_ids non-empty, target_format valid enum"
+
+    - id: "HO-tf-em"
+      from: "[pill-forge | skill-smith | asteroid-belt]"
+      to: "export-maestro"
+      phase: "P6-TRANSFORM → P6-AGGREGATE"
+      pattern: "fan-in (many -> 1, collect results)"
+      data:
+        - "export_ids (array of created export IDs)"
+        - "validation_results (array of quality gate results)"
+        - "failures (array of {artifact_id, reason})"
+        - "metrics (counts, sizes, compression ratios)"
+      validation: "at least 1 result (success or failure)"
+
+    - id: "HO-em-lc"
+      from: "export-maestro"
+      to: "log-chronicler"
+      phase: "P6-COMPLETE → LOG"
+      trigger: "automatic"
+      data:
+        - "packaging_report (pills, skills, asteroids created)"
+        - "quality_gate_results (GP0, GP1)"
+        - "registry_updates (which registries updated)"
+        - "lifecycle_transitions (state changes)"
+      validation: "packaging_report non-empty"
+
+# ============================================
+# VALIDATION RULES
+# ============================================
+validation:
+  sender_responsibilities:
+    - "Populate all required handoff fields"
+    - "Ensure payload data matches documented schema"
+    - "Include extraction_id in every handoff"
+    - "Set quality_stamp if gate was passed"
+    - "Add warnings for any anomalies"
+
+  receiver_responsibilities:
+    - "Validate received data matches expected schema"
+    - "Log receipt of handoff"
+    - "Report validation failures to orchestrator"
+    - "NEVER proceed with invalid data"
+
+  error_propagation:
+    containment: "Errors in one lens do NOT block other lenses"
+    escalation: "All-lens failure escalates to user via AskUserQuestion"
+    logging: "Every error logged in operation log"
+    recovery: "Each agent has T12 recovery protocols"
+
+# ============================================
+# ID SYSTEM
+# ============================================
+id_system:
+  description: "Universal ID format for traceability"
+
+  prefixes:
+    EXT: "Extraction (pipeline run)"
+    ART: "Artifact (knowledge unit)"
+    CON: "Connection (typed link)"
+    OP: "Operation (logged event)"
+    LRN: "Learning (meta-cognition)"
+    EVO: "Evolution Proposal (PRD)"
+    HR: "Health Report"
+    HO: "Handoff (agent transfer)"
+    DM: "Deep Mine (mining batch)"
+    MINE: "Mining Report"
+    SYN: "Synthesis (cross-source)"
+
+  format: "PREFIX-YYYY-MM-DD-NNN"
+
+  examples:
+    - "EXT-2026-01-27-001"
+    - "ART-2026-01-27-003"
+    - "CON-2026-01-27-001"
+    - "OP-2026-01-27-001"
+    - "LRN-2026-01-27-001"
+    - "EVO-2026-01-27-001"
+    - "HO-sd-rm-20260127"
+    - "DM-20260203-001"
+    - "MINE-DM-20260203-001-REPORT"
+    - "SYN-DM-20260203-001"
+
+  rules:
+    - "IDs are immutable once assigned"
+    - "Sequence numbers (NNN) are per-day, per-prefix"
+    - "IDs appear in frontmatter of every note"
+    - "IDs enable Dataview queries and cross-referencing"

@@ -1,0 +1,108 @@
+# ============================================
+# KNOWLEDGE PILL: Connections Over Storage
+# ============================================
+pill:
+  id: "PILL-PKM-20260203-001"
+  type: "principle"
+  domain: "pkm"
+  version: "1.0.0"
+
+  # ─── CORE ───
+  core:
+    name: "Connections Over Storage - O Verdadeiro Valor do PKM"
+    one_liner: "O valor de um PKM esta nas conexoes entre ideias, nao na quantidade armazenada"
+    source: "INS-20260203-012"
+
+  # ─── INJECTION ───
+  injection:
+    trigger: "Quando construir ou avaliar sistemas de conhecimento pessoal (PKM, second brain, notes)"
+    context_required:
+      - "Sistema de notas ou conhecimento pessoal"
+      - "Decisoes sobre como organizar ou processar informacao"
+      - "Avaliacao de workflow de captura/processamento"
+    activation_mode: "suggest"
+    priority: 9
+    depends_on: []
+    incompatible_with: []
+
+  # ─── CONTENT ───
+  content:
+    essence: |
+      A maioria confunde COLECIONAR informacao com PROCESSAR informacao.
+      Isso leva ao Collector's Fallacy - sentir-se produtivo por salvar
+      coisas sem nunca sintetizar.
+
+      O valor real nao esta em quantos items voce tem, mas em quantas
+      CONEXOES uteis voce criou. Menos items bem conectados supera
+      muitos items isolados.
+
+      Systems devem priorizar linking sobre organizing, semantic search
+      sobre folder hierarchies, surfacing connections sobre busca exata.
+
+    steps:
+      - "Capture seletivamente (nao tudo, apenas o que vale processar)"
+      - "Processe imediatamente ao capturar (nota breve sobre POR QUE importa)"
+      - "Conecte a conhecimento existente (minimo 3 conexoes)"
+      - "Use em criacao (se nao usa, nao vale ter)"
+      - "Revise periodicamente conexoes orfaos"
+
+    examples:
+      - input: "Sistema de notas com 1000+ items nao conectados"
+        output: "Red flag: voce esta coletando, nao aprendendo. Reduzir para 100 items bem conectados seria mais valioso."
+      - input: "Workflow: Save everything → Organize later → Never use"
+        output: "Anti-pattern classico. Transformar para: Capture selectively → Process immediately → Connect → Use in creation."
+      - input: "AURUM Cognitive Refinery com Lei L03"
+        output: "L03 Conexao e Valor: minimo 3 conexoes por artifact. Artifacts orfaos sao anti-pattern AP02. knowledge-weaver agent existe para criar conexoes."
+
+    anti_patterns:
+      - "Bookmarks infinitos nunca revisitados (satisfacao de salvar ≠ valor de usar)"
+      - "Mais tempo organizando do que criando"
+      - "'Vou ler isso depois' (spoiler: nunca le)"
+      - "Feeling productive atraves de coleta sem sintese"
+      - "Hierarquias de pastas complexas que ninguem usa"
+
+    output_transform: |
+      ERRADO (storage-centric):
+      1. Save everything
+      2. Organize in folders
+      3. Hope to find later
+      4. Never actually use
+      [Resultado: Digital hoarding]
+
+      CERTO (connection-centric):
+      1. Capture selectively
+      2. Process immediately (brief note on WHY)
+      3. Connect to existing knowledge
+      4. Use in creation
+      [Resultado: Living knowledge system]
+
+    validation_check:
+      - "Tem mais de 100 items nao conectados? (Red flag: coletando, nao aprendendo)"
+      - "Novos items recebem minimo 3 conexoes ao serem capturados?"
+      - "Voce REALMENTE usa o que salva, ou so sente bem salvando?"
+      - "Sistema prioriza surfacing connections ou busca exata?"
+      - "Linking e mais facil que organizing no seu workflow?"
+
+  # ─── LIFECYCLE ───
+  lifecycle:
+    state: "active"
+    created_at: "2026-02-03T10:30:00Z"
+    updated_at: null
+    deprecated_at: null
+    deprecated_reason: null
+
+  # ─── METADATA ───
+  metadata:
+    confidence: 0.95
+    last_validated: "2026-02-03"
+    used_by_agents: ["knowledge-weaver"]
+    source_extraction: "DM-20260203-001"
+    provenance:
+      original_source: "AFFiNE - Build Your AI Second Brain 2026"
+      artifact_id: "INS-20260203-012"
+      extraction_id: "DM-20260203-001"
+      mined_from: "DM-20260203-001"
+    usage_stats:
+      times_injected: 0
+      success_rate: null
+      last_used: null

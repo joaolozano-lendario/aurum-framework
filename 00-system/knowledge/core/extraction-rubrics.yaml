@@ -1,0 +1,248 @@
+# AURUM Extraction Quality Rubrics
+# Standardized scoring criteria for all extraction phases
+#
+# Used by: refinery-maestro (quality gates), all lens agents (self-evaluation)
+
+metadata:
+  system: "COGNITIVE REFINERY"
+  codename: "AURUM"
+  version: "1.1.0"
+  purpose: "Define objective quality criteria for every extraction artifact"
+
+# ============================================
+# CONFIDENCE LEVELS
+# ============================================
+confidence_rubric:
+
+  high:
+    definition: "Artifact directly stated in source with explicit evidence"
+    criteria:
+      - "Source explicitly describes the concept"
+      - "Direct quotes available to support"
+      - "No inference required"
+      - "Complete without gap-filling"
+    typical_sources: "Expert content, academic papers, books, structured tutorials"
+
+  medium:
+    definition: "Artifact partially stated, some inference applied"
+    criteria:
+      - "Core idea is in source but requires structuring"
+      - "Some steps/components inferred from context"
+      - "Supporting quotes are indirect"
+      - "Minor gap-filling applied (marked with [inferred])"
+    typical_sources: "Interviews, podcasts, narrative content, social posts"
+
+  low:
+    definition: "Artifact significantly inferred from source signals"
+    criteria:
+      - "Core pattern detected but not explicitly stated"
+      - "Significant structuring/inference applied"
+      - "Supporting evidence is circumstantial"
+      - "Multiple gaps filled (all marked [inferred])"
+    typical_sources: "Casual conversations, fragmented notes, opinion pieces"
+
+# ============================================
+# COMPLETENESS LEVELS
+# ============================================
+completeness_rubric:
+
+  complete:
+    definition: "All template sections filled with substantive content"
+    criteria:
+      - "Every required frontmatter field populated"
+      - "All template sections have real content (not placeholders)"
+      - "At least 2 connections identified"
+      - "Source quote included"
+      - "Anti-patterns or limitations documented"
+
+  partial:
+    definition: "Core sections filled, some secondary sections incomplete"
+    criteria:
+      - "Required frontmatter complete"
+      - "Core sections (transformation, phases/components, principles) filled"
+      - "At least 1 connection identified"
+      - "Some secondary sections may be thin"
+
+  fragment:
+    definition: "Only core idea captured, most sections incomplete"
+    criteria:
+      - "Name and one-line summary present"
+      - "Core concept described"
+      - "Frontmatter partially complete"
+      - "Connections may be missing"
+    action: "Flag for enrichment in future extraction"
+
+# ============================================
+# DENSITY SCORING (0-10)
+# ============================================
+density_rubric:
+  description: "How much extractable knowledge per unit of content"
+
+  scores:
+    "9-10":
+      label: "Extremely Dense"
+      description: "Expert content, every paragraph yields artifacts"
+      examples: "Academic papers, expert masterclasses, structured frameworks"
+      routing: "All 4 lenses, premium quality threshold"
+
+    "7-8":
+      label: "High Density"
+      description: "Rich content with frequent extractable passages"
+      examples: "Expert interviews, well-structured articles, book chapters"
+      routing: "All 4 lenses, standard threshold"
+
+    "5-6":
+      label: "Medium Density"
+      description: "Mixed content, extractable passages interspersed with filler"
+      examples: "Podcasts, long-form posts, conference talks"
+      routing: "Selective lenses (2-3), standard threshold"
+
+    "3-4":
+      label: "Low Density"
+      description: "Sparse extractable content, mostly narrative/opinion"
+      examples: "Casual interviews, opinion pieces, social threads"
+      routing: "Selective lenses (1-2), triage threshold"
+
+    "1-2":
+      label: "Very Low Density"
+      description: "Minimal extractable value"
+      examples: "Casual conversation, tangential content"
+      routing: "Ask user before proceeding, single lens at best"
+
+    "0":
+      label: "Not Processable"
+      description: "No extractable knowledge content"
+      routing: "Skip with explanation"
+
+  calculation:
+    factors:
+      source_authority: "0-3 points (expert=3, practitioner=2, amateur=1, unknown=0)"
+      structural_clarity: "0-2 points (structured=2, semi=1, unstructured=0)"
+      insight_frequency: "0-3 points (every paragraph=3, every section=2, sparse=1, rare=0)"
+      actionability: "0-2 points (immediately applicable=2, conceptual=1, abstract=0)"
+
+# ============================================
+# PER-LENS QUALITY CRITERIA
+# ============================================
+lens_rubrics:
+
+  methodology:
+    minimum_viable:
+      - "Named methodology with clear transformation (FROM > TO)"
+      - "At least 3 identifiable steps"
+      - "At least 1 underlying principle"
+    good:
+      - "All minimum + decision points documented"
+      - "Anti-patterns identified"
+      - "Application template usable by novice"
+    excellent:
+      - "All good + edge cases addressed"
+      - "Cross-domain applicability noted"
+      - "Completeness = complete, Confidence = high"
+
+  framework:
+    minimum_viable:
+      - "Named framework with type classification"
+      - "At least 2 components defined"
+      - "Use case specified"
+    good:
+      - "All minimum + visual representation (ASCII)"
+      - "When to use AND when NOT to use"
+      - "Application example provided"
+    excellent:
+      - "All good + cross-domain mapping"
+      - "Drawable in under 30 seconds"
+      - "Completeness = complete, Confidence = high"
+
+  insight:
+    minimum_viable:
+      - "Crisp one-line formulation"
+      - "Type classified (principle/paradox/anti-pattern/etc.)"
+      - "Basic depth explanation (WHY)"
+    good:
+      - "All minimum + universality test (3+ domains)"
+      - "Limitations/counter-examples noted"
+      - "Cross-domain connections identified"
+    excellent:
+      - "All good + predictive power demonstrated"
+      - "Paradox or non-obvious element"
+      - "Completeness = complete, Confidence = high"
+
+  content:
+    minimum_viable:
+      - "Working title with hook"
+      - "Target audience identified"
+      - "Format recommended"
+    good:
+      - "All minimum + 3-5 bullet outline"
+      - "Linked to source artifact"
+      - "Shareability score justified"
+    excellent:
+      - "All good + multiple format derivations"
+      - "Quotable lines extracted"
+      - "Alternative angles provided"
+
+# ============================================
+# GATE CRITERIA
+# ============================================
+gate_rubrics:
+
+  G0_source_validation:
+    pass_criteria:
+      - "Content is text-based and readable"
+      - "Density score >= 3/10"
+      - "Not duplicate of existing source"
+      - "Language supported"
+    auto_pass: "density >= 5 AND not_duplicate"
+    ask_user: "density 3-4 OR uncertain duplicate"
+    auto_fail: "density < 3 OR non-text OR duplicate confirmed"
+
+  G1_routing_approval:
+    pass_criteria:
+      - "At least 2 lenses have estimated yield > 0"
+      - "Content type correctly classified"
+      - "Quality threshold appropriate for density"
+    always_ask_user: true
+    present_to_user: "Content type, density, selected lenses, estimated yield"
+
+  G2_extraction_quality:
+    pass_criteria:
+      - "Total artifacts >= 3 across all lenses"
+      - "No artifact with confidence = none"
+      - "At least 1 artifact rated 'good' or better"
+      - "All artifacts have source attribution"
+    auto_pass: "total_artifacts >= 5 AND all_have_confidence"
+    ask_user: "total_artifacts 3-4 OR any_low_confidence"
+    auto_fail: "total_artifacts < 3"
+
+  G3_vault_quality:
+    pass_criteria:
+      - "All frontmatter fields complete (no empty required fields)"
+      - "All wiki links reference existing or new artifacts"
+      - "All tags from approved taxonomy"
+      - "Files in correct vault folders"
+      - "Naming convention followed (kebab-case)"
+    auto_check: true
+    validation_method: "Glob + Grep for structural verification"
+
+# ============================================
+# SYNTHESIS QUALITY
+# ============================================
+synthesis_rubric:
+
+  connection_quality:
+    minimum: "At least 2 connections per artifact"
+    good: "3+ connections, mix of types (reinforces, extends, contradicts)"
+    excellent: "5+ connections, emergent insight identified, gap report generated"
+
+  emergence_detection:
+    definition: "Insight visible only at synthesis level, not from any single lens"
+    signals:
+      - "Pattern appears across 3+ artifacts from different lenses"
+      - "Contradiction between lens outputs reveals deeper truth"
+      - "Combining methodology + framework + insight creates new understanding"
+
+  gap_quality:
+    minimum: "List of missing connections"
+    good: "Categorized gaps with suggested next inputs"
+    excellent: "Prioritized gaps with specific source recommendations"
