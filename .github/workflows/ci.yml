@@ -1,0 +1,70 @@
+name: CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+
+    steps:
+    - uses: actions/checkout@v4
+
+    - name: Validate YAML files
+      run: |
+        # Check STATE.yaml structure
+        if [ -f "STATE.yaml" ]; then
+          echo "Checking STATE.yaml..."
+          python3 -c "import yaml; yaml.safe_load(open('STATE.yaml'))"
+        fi
+
+        # Check config.example.yaml
+        echo "Checking config.example.yaml..."
+        python3 -c "import yaml; yaml.safe_load(open('config.example.yaml'))"
+
+    - name: Check for secrets
+      run: |
+        # Simple secret detection
+        echo "Scanning for potential secrets..."
+        if grep -rE "(AKIA|ghp_|sk-|api[_-]?key)" --include="*.yaml" --include="*.md" .; then
+          echo "WARNING: Potential secrets found!"
+          exit 1
+        fi
+        echo "No secrets detected."
+
+    - name: Validate frontmatter
+      run: |
+        echo "Checking artifact frontmatter..."
+        # Check that artifacts have required frontmatter
+        for dir in 20-methodologies 21-frameworks 22-insights 23-content-ideas; do
+          if [ -d "$dir" ]; then
+            for file in "$dir"/*.md; do
+              if [ -f "$file" ]; then
+                if ! head -1 "$file" | grep -q "^---$"; then
+                  echo "Missing frontmatter: $file"
+                fi
+              fi
+            done
+          fi
+        done
+        echo "Frontmatter check complete."
+
+    - name: Check link integrity
+      run: |
+        echo "Checking for broken wiki links..."
+        # Extract and validate wiki links
+        broken=0
+        for link in $(grep -roh '\[\[[^]]*\]\]' --include="*.md" . | sort -u | sed 's/\[\[//g' | sed 's/\]\]//g'); do
+          # Skip external links and anchors
+          if [[ "$link" != *"http"* ]] && [[ "$link" != *"#"* ]]; then
+            # Check if file exists (simple check)
+            if ! find . -name "${link}.md" -o -name "${link}" | grep -q .; then
+              echo "Potentially broken link: [[$link]]"
+              ((broken++)) || true
+            fi
+          fi
+        done
+        echo "Found $broken potentially broken links."
